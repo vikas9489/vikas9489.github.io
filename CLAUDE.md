@@ -75,7 +75,7 @@ vikas9489.github.io/
 | # | Section id | Status | Notes |
 |---|-----------|--------|-------|
 | — | Navbar | Live | Sticky at top:0 (the old announce bar above it was removed), "Open to Work" pill with pulse dot |
-| — | Hero | Live | Heading, metrics bar, tech chips; 2 CTA buttons (View Projects, Hire Me) + LinkedIn/GitHub icon links |
+| — | Hero | Live | Heading, metrics bar, tech chips; 2 CTA buttons (View Projects, Hire Me) + LinkedIn/GitHub/YouTube icon links |
 | 01 | `#expertise` | Live | 4 cards: Architecture, Performance, Video/Streaming, AI-Accelerated Development |
 | 02 | `#experience` | Live | Dharmani Apps (3 roles), Smart Programming, B.Tech |
 | 03 | `#projects` | Live | Nodat, Musist, HailUp (real Play Store screenshots in assets/apps/) and OnlyArabs (CSS UI-concept phones); Samachar removed from the portfolio (blog posts still mention it) |
@@ -85,7 +85,7 @@ vikas9489.github.io/
 | 07 | `#faq` | Live | Sits before Contact so the eyebrow numbers read in order |
 | 08 | `#contact` | Live | Email, LinkedIn + FormSubmit form (phone/WhatsApp intentionally not public) |
 | — | `#hire` | Live | Android + AI Engineer CTA |
-| — | Footer | Live | Email, GitHub, LinkedIn, Blog, RSS links |
+| — | Footer | Live | Email, GitHub, LinkedIn, YouTube, Blog, RSS links |
 
 When adding or reordering sections, keep the `NN — Name` eyebrow numbers sequential.
 
