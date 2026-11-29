@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 28 Nov 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Jetpack Ink 1.1 Alphas: Partial Stroke Eraser, Animated Brush Textures and Mesh Serialization</title>
+      <link>https://bytevikas.com/blog/ink-1-1-alpha-partial-stroke-eraser-animated-textures-kmp.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/ink-1-1-alpha-partial-stroke-eraser-animated-textures-kmp.html</guid>
+      <pubDate>Sun, 29 Nov 2026 08:00:00 +0530</pubDate>
+      <category>Ink</category>
+      <description>Jetpack Ink 1.1.0-alpha05 to alpha12 (Jul to Nov 2026): the experimental partial stroke eraser, PartitionedMesh serialization, animated paint textures, Oklab brush color shift, multi-device input in ink-authoring, KMP and iOS MetalRenderer, and linux-aarch64 JVM support.</description>
+    </item>
     <item>
       <title>Benchmark 1.6.0 Alphas: Fixed-Performance :lockClocks, Heap Profiling in Macrobenchmark and Cold-Start Tracing Fixes</title>
       <link>https://bytevikas.com/blog/benchmark-1-6-0-alpha-lockclocks-memory-profiling-cold-start-tracing.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Sat, 31 Oct 2026 08:00:00 +0530</pubDate>
       <category>Summit</category>
       <description>The Dev Summit tools post, performance half: android profiler leakcanary, android analyze and the R8 Configuration Analyzer, Tracing 2.0, recomposition tracing, Crashlytics heap dumps and the experimental Lightbuild YAML build.</description>
-    </item>
-    <item>
-      <title>Jetpack XR SDK 1.0.0 Is Stable: ARCore and SceneCore GA, What Moves in 1.1 Alpha</title>
-      <link>https://bytevikas.com/blog/jetpack-xr-sdk-1-0-0-stable-arcore-scenecore.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/jetpack-xr-sdk-1-0-0-stable-arcore-scenecore.html</guid>
-      <pubDate>Fri, 30 Oct 2026 08:00:00 +0530</pubDate>
-      <category>XR</category>
-      <description>ARCore and SceneCore hit 1.0.0 stable on Oct 21. XR Compose is still beta02 with a SceneCore leak workaround, and 1.1.0-alpha01 adds SpatialAnnotation, dynamic meshes and simpler glTF animation.</description>
     </item>
   </channel>
 </rss>

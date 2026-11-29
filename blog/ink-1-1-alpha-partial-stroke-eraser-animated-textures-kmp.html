@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jetpack Ink 1.1 Alphas: Partial Stroke Eraser, Animated Brush Textures and Mesh Serialization — bytevikas</title>
+  <meta name="description" content="Jetpack Ink 1.1.0-alpha05 to alpha12 (Jul to Nov 2026): the experimental partial stroke eraser, PartitionedMesh serialization, animated paint textures, Oklab brush color shift, multi-device input in ink-authoring, KMP and iOS MetalRenderer, and linux-aarch64 JVM support." />
+  <link rel="canonical" href="https://bytevikas.com/blog/ink-1-1-alpha-partial-stroke-eraser-animated-textures-kmp.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Jetpack Ink 1.1 Alphas: Partial Stroke Eraser, Animated Brush Textures and Mesh Serialization — bytevikas" />
+  <meta property="og:description" content="Jetpack Ink 1.1.0-alpha05 to alpha12 (Jul to Nov 2026): the experimental partial stroke eraser, PartitionedMesh serialization, animated paint textures, Oklab brush color shift, multi-device input in ink-authoring, KMP and iOS MetalRenderer, and linux-aarch64 JVM support." />
+  <meta property="og:url" content="https://bytevikas.com/blog/ink-1-1-alpha-partial-stroke-eraser-animated-textures-kmp.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Jetpack Ink 1.1 Alphas: Partial Stroke Eraser, Animated Brush Textures and Mesh Serialization — bytevikas" />
+  <meta name="twitter:description" content="Jetpack Ink 1.1.0-alpha05 to alpha12 (Jul to Nov 2026): the experimental partial stroke eraser, PartitionedMesh serialization, animated paint textures, Oklab brush color shift, multi-device input in ink-authoring, KMP and iOS MetalRenderer, and linux-aarch64 JVM support." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#90be6d;--accent-dim:rgba(144,190,109,.1);--accent-border:rgba(144,190,109,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(144,190,109,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.ink{color:#90be6d;}
+
+    .callout{
+      background:rgba(144,190,109,.06);border:1px solid rgba(144,190,109,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(144,190,109,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat ink">Ink</span>
+      <span class="post-date">Nov 29, 2026</span>
+      <span class="read-time">5 min read</span>
+    </div>
+
+    <h1>Jetpack Ink 1.1 Alphas: Partial Stroke Eraser, Animated Brush Textures and Mesh Serialization</h1>
+
+    <div class="post-body">
+      <p>Jetpack Ink reached <strong>1.0.0</strong> on Dec 17, 2025, and the <strong>1.1.0</strong> alpha line has been moving fast since. alpha12 landed on Nov 18, 2026, the eleventh alpha since March. This post reads the alpha05 to alpha12 release notes (Jul 15 to Nov 18, 2026) and picks out what matters if you ship a drawing, note-taking or annotation app. All versions, dates and API names come from the official AndroidX Ink release notes, fetched today.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.0.0</div><div class="announce-lbl">Stable since Dec 17, 2025</div></div>
+        <div class="announce-card"><div class="announce-num">alpha12</div><div class="announce-lbl">Latest 1.1 alpha, Nov 18, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">10</div><div class="announce-lbl">ink-* artifacts, all versioned together</div></div>
+      </div>
+
+      <h2>1. The partial stroke eraser</h2>
+      <p>alpha05 (Jul 15) shipped an experimental new eraser type, called "partial stroke", "mesh editing" or "pixel" eraser in the notes. Instead of deleting a whole stroke or painting over it with the background colour, it edits the stroke geometry and splits strokes. The notes list two known issues at that point: no anti-aliasing on cut edges and no way to serialize the erased result. Both have since been addressed:</p>
+      <ul>
+        <li><strong>alpha10 (Oct 21):</strong> anti-aliasing for the cut edges of strokes edited with <code>Stroke.subtract</code>, optionally followed by <code>Stroke.split</code>.</li>
+        <li><strong>alpha11 (Nov 4):</strong> serialization of stroke shapes (<code>PartitionedMesh</code>), so you can save partially erased strokes. The notes also say it can speed up document load times by saving mesh data.</li>
+        <li><strong>alpha08 (Sep 9):</strong> <code>Stroke.subtract</code> and <code>Stroke.split</code> are annotated with <code>WorkerThread</code>.</li>
+      </ul>
+      <p>That last point is the practical one: these are mesh-editing operations, so call them off the main thread. A sketch of the shape of the call site, with the exact signatures left for you to confirm in the API reference, since the release notes list names but not parameters:</p>
+<pre><code class="language-kotlin">// Pseudo-structure: confirm Stroke.subtract / Stroke.split signatures in the API docs.
+suspend fun eraseAt(stroke: Stroke, eraserShape: PartitionedMesh): List&lt;Stroke&gt; =
+    withContext(Dispatchers.Default) {
+        // Annotated @WorkerThread in alpha08: never run this on the UI thread.
+        val remaining = stroke.subtract(eraserShape)
+        // Optionally follow with Stroke.split to get separate strokes
+        // when the cut divides one stroke into disjoint pieces.
+        remaining
+    }</code></pre>
+
+      <h2>2. Brush color shift moves to Oklab</h2>
+      <p>alpha09 (Sep 23) changed brush color shift to operate in the <strong>Oklab</strong> color space, which the notes say better preserves perceived lightness in hue shifts. As part of the change, the brush target constants <code>SATURATION</code> and <code>LUMINOSITY</code> were renamed to <code>CHROMA</code> and <code>LIGHTNESS</code>. If you build custom brushes that shift color with pressure or speed, this is a source-breaking rename and a visual change: the same behavior will look slightly different.</p>
+
+      <h2>3. Animated paint textures</h2>
+      <p>alpha08 renamed <code>Target.TEXTURE_ANIMATION_PROGRESS_OFFSET</code> to <code>Target.PAINT_ANIMATION_PROGRESS_OFFSET</code>. alpha11 then added experimental brush APIs for specifying an animated paint texture, plus experimental APIs for calculating and storing phase offsets for strokes with animated textures. Together they point at brushes whose texture animates over time, with each stroke remembering its own phase. These are experimental, so treat them as a preview, not something to build a file format around.</p>
+
+      <h2>4. Multiple input devices at once</h2>
+      <p>alpha11 fixed the handling of concurrent inputs and improved barrel twist compatibility. alpha12 went further: the <code>ink-authoring</code> module now supports <strong>multiple input devices simultaneously</strong>, and <code>InProgressShapesView</code> gets overloads for unfinished strokes from a specific device. Think stylus plus finger drawing together, or two people drawing on one large screen. Before this, concurrent pointers were the part of an inking app you had to defend against yourself.</p>
+
+      <h2>5. Kotlin Multiplatform and JVM</h2>
+      <ul>
+        <li><strong>alpha06 (Jul 29):</strong> a KMP migration of the library.</li>
+        <li><strong>alpha04 (Jun 17):</strong> a KMP-common API for the storage module that works with <code>ByteArray</code> instead of Java <code>InputStream</code>/<code>OutputStream</code>.</li>
+        <li><strong>alpha08 (Sep 9):</strong> iOS rendering support through <code>MetalRenderer</code>, behind the opt-in annotation <code>ExperimentalInkCrossPlatformRenderingApi</code>.</li>
+        <li><strong>alpha12 (Nov 18):</strong> linux-aarch64 JVM support. The library page now lists support for Android, iOS 15.0+, and JVM on Linux x86-64 and ARM64 and on Mac ARM64.</li>
+      </ul>
+      <p>One warning from the docs: Ink loads its C++ dependencies through JNI, so on JDK 24 or higher the JVM target prints a warning that <code>System::load</code> was called by <code>NativeLoader</code> in an unnamed module. Run with <code>--enable-native-access=ALL-UNNAMED</code> or <code>--illegal-native-access=allow</code> to silence it; the notes say it might become an error in a future Java release (JEP 472).</p>
+
+      <h2>6. Smaller changes worth a line each</h2>
+      <ul>
+        <li><strong>Brush versioning:</strong> alpha06 added <code>calculateMinimumRequiredVersion</code> methods for <code>BrushFamily</code> subtypes, and alpha02 exposed a <code>BrushFamily.decode</code> overload that specifies maximum version compatibility. Useful if you share brush files between app versions.</li>
+        <li><strong>Memory leak:</strong> alpha06 fixed a leak in <code>InProgressStrokesView</code>; alpha05 fixed a <code>RejectedExecutionException</code> in the same view and a native crash from a numerical precision issue.</li>
+        <li><strong>Geometry helpers:</strong> <code>AffineTransform</code> component fields exposed, <code>MutableAffineTransform</code> gets an initializing constructor, <code>toImmutable</code> methods added, and <code>translate(x, y)</code> overloads arrived in alpha08.</li>
+        <li><strong>DampingNode rename:</strong> <code>dampingSource</code> became <code>dampOver</code> and <code>dampingGap</code> became <code>strength</code>; <code>EasingFunction.CubicBezier</code> now takes <code>Vec</code> instead of floats.</li>
+        <li><strong>alpha12 fixes:</strong> stroke shape durations are clamped to be non-negative and monotonic, and the <code>CanvasInProgressStrokesRenderHelperV33</code> requested frame rate was changed to 720F.</li>
+        <li><strong>Java callers:</strong> alpha05 added a missing <code>Throws</code> annotation to <code>StrokeInputBatchSerialization.decode</code>, which requires a code update from Java consumers.</li>
+      </ul>
+
+      <h2>Setup</h2>
+      <p>Ink is split into ten artifacts that all carry the same version: <code>ink-authoring</code>, <code>ink-authoring-compose</code>, <code>ink-brush</code>, <code>ink-brush-compose</code>, <code>ink-geometry</code>, <code>ink-geometry-compose</code>, <code>ink-nativeloader</code>, <code>ink-rendering</code>, <code>ink-storage</code> and <code>ink-strokes</code>. Pick only the ones you use, and keep them on one version.</p>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.ink:ink-authoring-compose:1.1.0-alpha12")
+    implementation("androidx.ink:ink-brush-compose:1.1.0-alpha12")
+    implementation("androidx.ink:ink-rendering:1.1.0-alpha12")
+    implementation("androidx.ink:ink-storage:1.1.0-alpha12")
+    implementation("androidx.ink:ink-strokes:1.1.0-alpha12")
+}</code></pre>
+
+      <h2>Should you move to 1.1 alphas?</h2>
+      <ol>
+        <li><strong>Stay on 1.0.0 in production</strong> unless you need the partial eraser, multi-device input or KMP; the 1.1 line is alpha, with renames still happening as late as alpha09.</li>
+        <li><strong>Prototype the eraser now</strong> if your app deletes whole strokes today. Anti-aliased cuts and mesh serialization were the two blockers named in alpha05, and both are resolved.</li>
+        <li><strong>Do not persist animated-texture data</strong> yet. Those APIs are experimental.</li>
+        <li><strong>Pin all ten artifacts</strong> to the same alpha so brush and stroke formats stay consistent.</li>
+      </ol>
+
+      <div class="callout-green"><p>The pattern across alpha05 to alpha12 is a drawing library growing the pieces that note apps need: editable geometry, saveable results, and input that survives more than one pointer. Check the Ink release notes before upgrading, since the 1.1 line still renames APIs between alphas.</p></div>
+
+      <p>Source: AndroidX Ink release notes (developer.android.com), retrieved Nov 29, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('ink-1-1-alpha-partial-stroke-eraser-animated-textures-kmp');
+  </script>
+</body>
+</html>
