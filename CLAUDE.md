@@ -257,8 +257,8 @@ Requires a **`ONESIGNAL_REST_API_KEY` GitHub Actions secret** (repo → Settings
 
 ---
 
-## Social / Content Handles (currently hidden)
-- YouTube: @bytevikas
+## Social / Content Handles
+- YouTube: @bytevikas (https://www.youtube.com/@bytevikas), live on the site
 - Instagram: @bytevikas
 - LinkedIn: vikas-dhiman9489
 
