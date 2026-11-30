@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AndroidX Core 1.20.0-alpha01: PiP Fallback, ScreenOrientation and Telecom Routing Fixes — bytevikas</title>
+  <meta name="description" content="AndroidX Core 1.20.0-alpha01 (Nov 18, 2026): fallback Picture-in-Picture and stricter PiP constructors, ScreenOrientation, reified Bundle and SparseArray extensions, core-telecom routing fixes, FingerprintManagerCompat restored, and the compileSdk 37.2 warning." />
+  <link rel="canonical" href="https://bytevikas.com/blog/core-1-20-0-alpha01-pip-fallback-screenorientation-telecom-fixes.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="AndroidX Core 1.20.0-alpha01: PiP Fallback, ScreenOrientation and Telecom Routing Fixes — bytevikas" />
+  <meta property="og:description" content="AndroidX Core 1.20.0-alpha01 (Nov 18, 2026): fallback Picture-in-Picture and stricter PiP constructors, ScreenOrientation, reified Bundle and SparseArray extensions, core-telecom routing fixes, FingerprintManagerCompat restored, and the compileSdk 37.2 warning." />
+  <meta property="og:url" content="https://bytevikas.com/blog/core-1-20-0-alpha01-pip-fallback-screenorientation-telecom-fixes.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="AndroidX Core 1.20.0-alpha01: PiP Fallback, ScreenOrientation and Telecom Routing Fixes — bytevikas" />
+  <meta name="twitter:description" content="AndroidX Core 1.20.0-alpha01 (Nov 18, 2026): fallback Picture-in-Picture and stricter PiP constructors, ScreenOrientation, reified Bundle and SparseArray extensions, core-telecom routing fixes, FingerprintManagerCompat restored, and the compileSdk 37.2 warning." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#b5838d;--accent-dim:rgba(181,131,141,.1);--accent-border:rgba(181,131,141,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(181,131,141,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.core{color:#b5838d;}
+
+    .callout{
+      background:rgba(181,131,141,.06);border:1px solid rgba(181,131,141,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(181,131,141,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat core">Core</span>
+      <span class="post-date">Nov 30, 2026</span>
+      <span class="read-time">6 min read</span>
+    </div>
+
+    <h1>AndroidX Core 1.20.0-alpha01: PiP Fallback, ScreenOrientation and Telecom Routing Fixes</h1>
+
+    <div class="post-body">
+      <p>AndroidX Core <strong>1.20.0-alpha01</strong> landed on Nov 18, 2026, and it is a big one: the notes list a long run of API changes and fixes collected over the whole 1.20 cycle. Most Android apps depend on <code>androidx.core</code> transitively, so this is the library to skim before it goes beta. This post reads the release notes and picks the parts that change code you write: Picture-in-Picture, <code>ScreenOrientation</code>, reified <code>Bundle</code> helpers, <code>SparseArray</code> extensions, core-telecom fixes, font provider verification and accessibility previews. All names and dates come from the official release notes, retrieved Nov 30, 2026.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.20.0</div><div class="announce-lbl">alpha01, Nov 18, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">3</div><div class="announce-lbl">artifacts: core, core-ktx, core-testing</div></div>
+        <div class="announce-card"><div class="announce-num">37.2</div><div class="announce-lbl">compileSdk bump for Compose libraries</div></div>
+      </div>
+
+      <h2>1. Picture-in-Picture gets a fallback and a stricter API</h2>
+      <p>The <code>androidx.core.pip</code> package has the most churn in this release:</p>
+      <ul>
+        <li>A <strong>fallback PiP solution</strong> keeps Picture-in-Picture working during navigation gestures such as quick switch, where native PiP may be suppressed. The notes also mention hardening of the <code>ContentPipExt</code> fallback, and a new <code>disablePipOnAppSwitch</code> on <code>ContentPipExt</code>.</li>
+        <li><code>BasicPictureInPicture</code> and <code>VideoPlaybackPictureInPicture</code> now <strong>require an Executor in their constructors</strong>, and a new <code>commit()</code> method must be called to apply parameter changes.</li>
+        <li><code>ContentPipCallback</code> methods were renamed to <code>onInit</code>, <code>onPrepare</code>, <code>onAttach</code> and <code>onFinish</code>. <code>onFinish</code> now takes a <code>FinishReason</code>, and a new <code>onError(Throwable)</code> is called instead of <code>onFinish</code> when entering PiP fails.</li>
+        <li>An exception thrown from <code>setPictureInPictureParams</code> is now caught, and <code>onFinishContentPip</code> is called if <code>enterPip</code> fails.</li>
+      </ul>
+      <p>If you built a video player on the 1.19-era PiP helpers, expect compile errors on constructors and callback names. The notes do not show a full usage sample, so treat this sketch as the shape of the migration and check signatures in the API reference:</p>
+<pre><code class="language-kotlin">// Sketch only: the notes confirm the Executor requirement and commit(),
+// not the full constructor signature. Verify against the API reference.
+private val pipExecutor = Executors.newSingleThreadExecutor()
+
+private val pip = VideoPlaybackPictureInPicture(/* ..., */ pipExecutor)
+
+fun onPlaybackStateChanged(isPlaying: Boolean) {
+    // Change parameters, then apply them explicitly.
+    // pip.&lt;your parameter changes&gt;
+    pip.commit()
+}</code></pre>
+
+      <h2>2. ScreenOrientation replaces ScreenOrientationCompat</h2>
+      <p>A rotation helper was added and renamed within the same cycle. The final name is <strong><code>ScreenOrientation</code></strong> (renamed from <code>ScreenOrientationCompat</code>), which resolves 4-way screen orientation constants from rotation angles. It gained <code>isPortrait(Context, int)</code> and <code>isLandscape(Context, int)</code> helpers, and rotation values are restricted by a <code>@Rotation</code> <code>IntDef</code>. Only reference the new name; the alpha notes show the old one never survived.</p>
+
+      <h2>3. Kotlin ergonomics: reified Bundle and SparseArray extensions</h2>
+      <p>Three small additions that remove boilerplate:</p>
+      <ul>
+        <li><strong>Reified <code>Bundle</code> extensions</strong> for the <code>BundleCompat</code> methods supporting <code>Parcelable</code> and <code>Serializable</code>, so you stop passing <code>Class</code> objects around.</li>
+        <li><strong><code>SparseArray</code> family</strong> (<code>SparseArray</code>, <code>SparseBooleanArray</code>, <code>SparseIntArray</code>, <code>SparseLongArray</code>) gets <code>any</code>, <code>all</code>, <code>none</code> and <code>getOrPut</code> extensions, plus builders <code>sparseArrayOf</code>, <code>sparseBooleanArrayOf</code>, <code>sparseIntArrayOf</code> and <code>sparseLongArrayOf</code>.</li>
+        <li><strong><code>ObjectsCompat.requireNonNullElse</code> and <code>requireNonNullElseGet</code></strong> (an external contribution) backport the <code>java.util.Objects</code> API 30 methods down to minSdk 23.</li>
+      </ul>
+<pre><code class="language-kotlin">// Names are from the 1.20.0-alpha01 notes; exact import paths
+// and parameter shapes should be checked in the API reference.
+val cache = sparseIntArrayOf(1 to 10, 2 to 20)
+val hasBig = cache.any { _, value -&gt; value &gt; 15 }
+val entry = sparseArrayOf&lt;String&gt;().getOrPut(7) { "default" }</code></pre>
+      <p>The reified <code>Bundle</code> helpers are listed in the notes without a signature, so rely on IDE completion rather than copying from here.</p>
+
+      <h2>4. core-telecom: a pile of VoIP routing fixes</h2>
+      <p>If you ship a calling app on <code>core-telecom</code>, this alpha is worth reading line by line. Fixes listed include:</p>
+      <ul>
+        <li>Video calls on a Bluetooth headset no longer unexpectedly switch to speakerphone during transient audio route updates.</li>
+        <li>Calls started with a preferred endpoint (such as the earpiece) no longer revert to the speaker shortly after connecting, and video calls route to a connected wired headset on start.</li>
+        <li>An intentional user switch to speakerphone during call initialization is no longer reverted to the earpiece.</li>
+        <li>Redundant audio state updates could cause main thread congestion and potential ANRs; that is fixed.</li>
+        <li><code>CallsManager#addCall</code> could delay <code>CallControlScope</code> entry by up to 2 seconds while waiting for audio endpoint resolution and Bluetooth stabilization; fixed.</li>
+        <li><strong>Behavior change:</strong> overlapping call setups through <code>addCall</code> or <code>addCallWithExtensions</code> are now rejected immediately with <code>CallException(ERROR_CALL_NOT_PERMITTED_AT_PRESENT_TIME)</code> instead of risking deadlocks or silent failures in the OS <code>TransactionManager</code>. Make sure your call-start path handles that exception.</li>
+        <li><code>CallAttributesCompat</code> gains <code>contactUri</code> and <code>isGroupCall</code>. <code>DisconnectCause.UNKNOWN</code> is normalized to <code>LOCAL</code>, and apps may disconnect with <code>DisconnectCause.ERROR</code> starting in SDK 38, remapped to <code>LOCAL</code> on older platforms.</li>
+      </ul>
+      <p>The release also bumps core-telecom to 1.1.0-rc01.</p>
+
+      <h2>5. Fonts, content capture and notifications</h2>
+      <ul>
+        <li><strong>Verified font providers:</strong> a new <code>FontRequest.Builder</code> and a <code>fontProviderSystemCerts</code> attribute in font-family XML let you verify system font providers.</li>
+        <li><strong>Content capture:</strong> <code>ContentCaptureSessionCompat</code> gains <code>flush</code>, <code>notifyViewAppeared</code> and <code>notifyViewDisappeared</code>.</li>
+        <li><strong>Projected notifications:</strong> <code>NotificationCompat.ProjectedExtender</code> gets <code>addAction</code>, <code>addActions</code>, <code>clearActions</code> and <code>getActions</code> for notification actions on projected devices. The notes show the design churned inside the cycle (<code>hasActions()</code> became <code>shouldUseExtenderActions()</code>, and <code>resetActions()</code> was removed), so only depend on the final surface.</li>
+      </ul>
+
+      <h2>6. Accessibility previews</h2>
+      <p>A new <code>@PreviewAccessibilityApi</code> opt-in annotation gates pre-release accessibility features:</p>
+      <ul>
+        <li><code>ViewCompat.getSupplementalDescription</code> and <code>setSupplementalDescription</code> add a description that complements existing text or content descriptions. The notes say they work around a platform issue on API 36 and 37 where <code>View.setSupplementalDescription</code> was not propagated to <code>AccessibilityNodeInfo</code>.</li>
+        <li>Preview <code>AccessibilityNodeInfoCompat.PublicationInfoCompat</code> describes digital publication elements such as chapters, footnotes and glossary entries.</li>
+        <li>Preview math support: new <code>MATH_TAG_*</code> constants on <code>MathInfoCompat</code>, and math info set through <code>setStructuredDataInfo</code> is readable via <code>getStructuredDataInfo</code> below API 37, stored in the node extras.</li>
+        <li>Preview <code>getOffsetType()</code> and <code>Builder</code> on <code>SelectionPositionCompat</code> support multi-node selection boundaries.</li>
+      </ul>
+
+      <h2>7. Fixes you may already be hitting</h2>
+      <ul>
+        <li><strong><code>FingerprintManagerCompat</code> restored.</strong> It was made a no-op in core 1.18.0, which made <code>androidx.biometric</code> 1.1.0 and other callers report no fingerprint hardware and fail fingerprint authentication on API 29 and lower. It now delegates to the platform <code>FingerprintManager</code> again. If you still support old devices through an old biometric version, this matters.</li>
+        <li>An <code>IllegalArgumentException</code> during screen rotation on Android 11 when manipulating <code>WindowInsetsCompat</code> is fixed.</li>
+      </ul>
+
+      <div class="callout"><p><strong>compileSdk warning.</strong> The notes record that compileSdk for Compose UI and the libraries that build against it (Animation, Foundation, Material 3, UI Test, UI Tooling, UI ViewBinding and Navigation3 UI) was updated to 37.2. That requires transitively updating compileSdk for every app and library using them. Check this before you float versions.</p></div>
+
+      <h2>Setup</h2>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.core:core-ktx:1.20.0-alpha01")
+    androidTestImplementation("androidx.core:core-testing:1.20.0-alpha01")
+}</code></pre>
+
+      <h2>Should you adopt it?</h2>
+      <ol>
+        <li><strong>Do not ship alpha core in production.</strong> It sits under almost everything, so try it on a branch and run your full test suite.</li>
+        <li><strong>Calling and video apps</strong> should test 1.20 now: the routing fixes and the new call-setup rejection are the most behavior-visible changes.</li>
+        <li><strong>PiP users</strong> should expect compile breaks (Executor, <code>commit()</code>, callback renames) and plan the migration before beta.</li>
+        <li><strong>Everyone else</strong> can wait, then pick up the Kotlin helpers for free.</li>
+      </ol>
+
+      <div class="callout-green"><p>Core releases are easy to ignore because nothing headline-sized ships in them. This one rewires PiP, fixes real audio-routing bugs and restores a fingerprint path that broke older devices. Read the full release notes before moving your app to the 1.20 line.</p></div>
+
+      <p>Source: AndroidX Core release notes (developer.android.com), retrieved Nov 30, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('core-1-20-0-alpha01-pip-fallback-screenorientation-telecom-fixes');
+  </script>
+</body>
+</html>

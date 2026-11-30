@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 29 Nov 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Mon, 30 Nov 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>AndroidX Core 1.20.0-alpha01: PiP Fallback, ScreenOrientation and Telecom Routing Fixes</title>
+      <link>https://bytevikas.com/blog/core-1-20-0-alpha01-pip-fallback-screenorientation-telecom-fixes.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/core-1-20-0-alpha01-pip-fallback-screenorientation-telecom-fixes.html</guid>
+      <pubDate>Mon, 30 Nov 2026 08:00:00 +0530</pubDate>
+      <category>Core</category>
+      <description>AndroidX Core 1.20.0-alpha01 (Nov 18, 2026): fallback Picture-in-Picture and stricter PiP constructors, ScreenOrientation, reified Bundle and SparseArray extensions, core-telecom routing fixes, FingerprintManagerCompat restored, and the compileSdk 37.2 warning.</description>
+    </item>
     <item>
       <title>Jetpack Ink 1.1 Alphas: Partial Stroke Eraser, Animated Brush Textures and Mesh Serialization</title>
       <link>https://bytevikas.com/blog/ink-1-1-alpha-partial-stroke-eraser-animated-textures-kmp.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Sun, 01 Nov 2026 08:00:00 +0530</pubDate>
       <category>State</category>
       <description>AppState 1.0.0-alpha01 takes Compose State out of the UI: transform and listener run composable blocks without UI, StateStore shares keyed state across components, and DataStore sync survives process death.</description>
-    </item>
-    <item>
-      <title>Android Dev Summit 2026: LeakCanary in the CLI, R8 Analysis, Recomposition Tracing and Lightbuild</title>
-      <link>https://bytevikas.com/blog/android-dev-summit-2026-performance-toolchain-cli-lightbuild.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/android-dev-summit-2026-performance-toolchain-cli-lightbuild.html</guid>
-      <pubDate>Sat, 31 Oct 2026 08:00:00 +0530</pubDate>
-      <category>Summit</category>
-      <description>The Dev Summit tools post, performance half: android profiler leakcanary, android analyze and the R8 Configuration Analyzer, Tracing 2.0, recomposition tracing, Crashlytics heap dumps and the experimental Lightbuild YAML build.</description>
     </item>
   </channel>
 </rss>
