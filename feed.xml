@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 30 Nov 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>MediaRouter 1.9.0: Device Suggestions, Programmatic Media Transfer Checks and minSdk 24</title>
+      <link>https://bytevikas.com/blog/mediarouter-1-9-0-device-suggestions-media-transfer.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/mediarouter-1-9-0-device-suggestions-media-transfer.html</guid>
+      <pubDate>Tue, 01 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Casting</category>
+      <description>AndroidX MediaRouter 1.9.0 stable (Nov 18, 2026): setDeviceSuggestions for dynamic routes, MediaRouter.isMediaTransferEnabled, routing controller ID, selection-trigger callback, media transfer without a manifest tag, minSdk 24, and malformed-parcel and screen-off scanning hardening.</description>
+    </item>
     <item>
       <title>AndroidX Core 1.20.0-alpha01: PiP Fallback, ScreenOrientation and Telecom Routing Fixes</title>
       <link>https://bytevikas.com/blog/core-1-20-0-alpha01-pip-fallback-screenorientation-telecom-fixes.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Mon, 02 Nov 2026 08:00:00 +0530</pubDate>
       <category>Case Study</category>
       <description>Meta and Google on migrating Instagram Direct to Compose for AI agents: constructor-only items, a RecyclerView/LazyColumn interop layer, Pausable composition plus LazyLayoutCacheWindow, and 33% lower token cost.</description>
-    </item>
-    <item>
-      <title>AppState Alpha: Compose State in Your ViewModels with Transform and StateStore</title>
-      <link>https://bytevikas.com/blog/appstate-transform-statestore-compose-state-beyond-ui.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/appstate-transform-statestore-compose-state-beyond-ui.html</guid>
-      <pubDate>Sun, 01 Nov 2026 08:00:00 +0530</pubDate>
-      <category>State</category>
-      <description>AppState 1.0.0-alpha01 takes Compose State out of the UI: transform and listener run composable blocks without UI, StateStore shares keyed state across components, and DataStore sync survives process death.</description>
     </item>
   </channel>
 </rss>
