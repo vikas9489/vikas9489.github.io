@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 01 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Googlebook Linux Terminal Preview: A VM Sandbox for Agentic Android Development</title>
+      <link>https://bytevikas.com/blog/googlebook-linux-terminal-preview-vm-agentic-development.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/googlebook-linux-terminal-preview-vm-agentic-development.html</guid>
+      <pubDate>Wed, 02 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Googlebook</category>
+      <description>Googlebook Linux Terminal Preview (Google post, Oct 12, 2026): Debian VM sandbox for AI agents with sudo, per-directory mounts, one-click reset, localhost port forwarding to the host browser, wireless ADB today and USB passthrough and ADB over USB on the roadmap.</description>
+    </item>
     <item>
       <title>MediaRouter 1.9.0: Device Suggestions, Programmatic Media Transfer Checks and minSdk 24</title>
       <link>https://bytevikas.com/blog/mediarouter-1-9-0-device-suggestions-media-transfer.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Tue, 03 Nov 2026 08:00:00 +0530</pubDate>
       <category>Keynote</category>
       <description>Which Dev Summit announcements are stable, beta or alpha: Android CLI plugins for Claude Code, Codex and Antigravity, AppFunctions beta, A2UI, ML Kit Agentic API, Navigation 3 1.2 and Googlebook adaptive guidance.</description>
-    </item>
-    <item>
-      <title>Instagram Direct’s AI-Native Compose Migration: 50% Less UI Code and 33% Fewer Tokens</title>
-      <link>https://bytevikas.com/blog/instagram-direct-ai-native-compose-migration-lazylayoutcachewindow.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/instagram-direct-ai-native-compose-migration-lazylayoutcachewindow.html</guid>
-      <pubDate>Mon, 02 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Case Study</category>
-      <description>Meta and Google on migrating Instagram Direct to Compose for AI agents: constructor-only items, a RecyclerView/LazyColumn interop layer, Pausable composition plus LazyLayoutCacheWindow, and 33% lower token cost.</description>
     </item>
   </channel>
 </rss>
