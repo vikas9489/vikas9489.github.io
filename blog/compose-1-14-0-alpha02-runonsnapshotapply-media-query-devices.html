@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compose 1.14.0-alpha02 and 1.13.1: runOnEachSnapshotApply, TV Media Query Devices and Text Fixes — bytevikas</title>
+  <meta name="description" content="Compose 1.14.0-alpha02 and 1.13.1 (Dec 2, 2026): runOnEachSnapshotApply for ComposeUiTest, media query parameters in preview Devices, clipped focusable containers as accessibility traversal groups, FontVariation.Settings equality, drawText state-leak fixes, BasicTextField scroll-restore crash fix, and the LazyLayoutCacheWindow 1.13.1 patch." />
+  <link rel="canonical" href="https://bytevikas.com/blog/compose-1-14-0-alpha02-runonsnapshotapply-media-query-devices.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Compose 1.14.0-alpha02 and 1.13.1: runOnEachSnapshotApply, TV Media Query Devices and Text Fixes — bytevikas" />
+  <meta property="og:description" content="Compose 1.14.0-alpha02 and 1.13.1 (Dec 2, 2026): runOnEachSnapshotApply for ComposeUiTest, media query parameters in preview Devices, clipped focusable containers as accessibility traversal groups, FontVariation.Settings equality, drawText state-leak fixes, BasicTextField scroll-restore crash fix, and the LazyLayoutCacheWindow 1.13.1 patch." />
+  <meta property="og:url" content="https://bytevikas.com/blog/compose-1-14-0-alpha02-runonsnapshotapply-media-query-devices.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Compose 1.14.0-alpha02 and 1.13.1: runOnEachSnapshotApply, TV Media Query Devices and Text Fixes — bytevikas" />
+  <meta name="twitter:description" content="Compose 1.14.0-alpha02 and 1.13.1 (Dec 2, 2026): runOnEachSnapshotApply for ComposeUiTest, media query parameters in preview Devices, clipped focusable containers as accessibility traversal groups, FontVariation.Settings equality, drawText state-leak fixes, BasicTextField scroll-restore crash fix, and the LazyLayoutCacheWindow 1.13.1 patch." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#2dd4bf;--accent-dim:rgba(45,212,191,.1);--accent-border:rgba(45,212,191,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(45,212,191,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.compose{color:#2dd4bf;}
+
+    .callout{
+      background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(45,212,191,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat compose">Compose</span>
+      <span class="post-date">Dec 3, 2026</span>
+      <span class="read-time">5 min read</span>
+    </div>
+
+    <h1>Compose 1.14.0-alpha02 and 1.13.1: runOnEachSnapshotApply, TV Media Query Devices and Text Fixes</h1>
+
+    <div class="post-body">
+      <p>On Dec 2, 2026 the Compose team shipped <strong>Compose 1.13.1</strong>, a stable patch release, alongside <strong>Compose 1.14.0-alpha02</strong>. The alpha is where the interesting changes are: a new test hook, richer preview devices, accessibility traversal changes and a batch of text and graphics fixes. Everything below comes from the Compose UI and Compose Foundation release notes on developer.android.com, retrieved Dec 3, 2026.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.13.1</div><div class="announce-lbl">stable patch, Dec 2, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">1.14.0-alpha02</div><div class="announce-lbl">next alpha on the 1.14 line</div></div>
+        <div class="announce-card"><div class="announce-num">1</div><div class="announce-lbl">Foundation fix in the 1.13.1 patch</div></div>
+      </div>
+
+      <h2>1. 1.13.1: one Foundation fix</h2>
+      <p>The Compose UI notes list no individual changes for 1.13.1. Compose Foundation lists one: changing only <code>isNonScrollCachingEnabled</code> on a <code>LazyLayoutCacheWindow</code> had no effect, because the two windows were considered equal. If you tune lazy list prefetching with a cache window, this is the patch to take.</p>
+<pre><code class="language-kotlin">val cacheWindow = LazyLayoutCacheWindow(
+    ahead = 300.dp,
+    behind = 100.dp
+)
+// Toggling only isNonScrollCachingEnabled used to produce a window
+// that compared equal to the old one, so the change was ignored.
+// 1.13.1 fixes that equality.</code></pre>
+      <p>The constructor above is a sketch of typical usage, not copied from the release notes; check the exact signature for your Foundation version.</p>
+
+      <h2>2. runOnEachSnapshotApply for tests</h2>
+      <p>1.14.0-alpha02 adds <code>runOnEachSnapshotApply</code> to both <code>ComposeUiTest</code> and <code>ComposeTestRule</code>. It runs a block every time a snapshot is applied to global state, so a test can assert that state stays valid after every change, not just at the end. That is useful for catching transient invalid states that a final assertion would never see.</p>
+<pre><code class="language-kotlin">@get:Rule val rule = createComposeRule()
+
+@Test
+fun counterNeverGoesNegative() {
+    rule.runOnEachSnapshotApply {
+        // invariant checked after every global snapshot apply
+        check(viewModel.count.value &gt;= 0)
+    }
+    rule.setContent { CounterScreen(viewModel) }
+    rule.onNodeWithTag("decrement").performClick()
+}</code></pre>
+      <p>Treat the exact receiver and lambda shape as something to confirm in the API reference; the notes describe behavior, not a signature.</p>
+
+      <h2>3. Preview and reference devices get media query parameters</h2>
+      <p><code>Devices.TV_720p</code> and <code>Devices.TV_1080p</code> now include TV media query parameters for posture, pointer precision, keyboard kind, camera, microphone and viewing distance. The reference specs for <code>PHONE</code>, <code>FOLDABLE</code>, <code>TABLET</code> and <code>DESKTOP</code>, plus <code>PreviewScreenSizes</code>, get the same parameters. If you branch UI on the experimental media query APIs, your previews can now exercise those branches per device instead of falling back to defaults.</p>
+
+      <h2>4. Accessibility traversal and screen reader focus</h2>
+      <ul>
+        <li><strong>Traversal groups.</strong> Clipped focusable merging containers now act as accessibility traversal groups by default, guarded by <code>ComposeUiFlags.isSemanticsSortUnclippedFallbackEnabled</code>. To opt out, set <code>isTraversalGroup = false</code>.</li>
+        <li><strong>Stale focus.</strong> When a focused node leaves the tree or hides from screen readers, Compose now clears the focus and sends <code>TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED</code>.</li>
+        <li><strong>Scroll capture.</strong> New experimental <code>View.isComposeScrollCaptureInProgress</code> lets a host that runs its own scroll capture make <code>LocalScrollCaptureInProgress</code> true in Compose views nested below it.</li>
+      </ul>
+<pre><code class="language-kotlin">Row(
+    modifier = Modifier.semantics { isTraversalGroup = false }
+) {
+    // opt this container out of the new default grouping
+}</code></pre>
+
+      <h2>5. Text, font and graphics fixes</h2>
+      <ul>
+        <li><code>FontVariation.Settings</code> equality is now order-independent. As a side effect, <code>settings</code> and <code>toString()</code> may no longer follow the order the settings were passed in.</li>
+        <li>The <code>FontStyle(value: Int)</code> constructor is deprecated and now validates that <code>value</code> is in <code>0..1</code>, throwing <code>IllegalArgumentException</code> otherwise.</li>
+        <li><code>GraphicsLayer.toImageBitmap()</code> on API 27 and below rendered content too dark because alpha was applied twice.</li>
+        <li><code>captureToImage()</code> with a <code>SurfaceView</code> captured black when the view was transformed by a graphics layer or the captured node was offset from the root.</li>
+        <li>New <code>ComposeUiTextFlags.isPackedTextStylesEnabled</code>, and the <code>AndroidComposeUiFlags.isShowOnScreenContentPaddingEnabled</code> flag is removed.</li>
+      </ul>
+      <p>External contributions fix state leaking between calls: <code>DrawScope.drawText</code> overloads no longer reuse brush, color, alpha, shadow, text decoration or draw style from a previous call when a cached layout is used or when the arguments are unspecified. <code>MultiParagraph</code> with a <code>ShaderBrush</code> now applies the shader across the full text with more than two paragraphs, and reused <code>Shader</code> instances are no longer mutated.</p>
+
+      <h2>6. Foundation: flags and a TextField crash</h2>
+      <ul>
+        <li>New <code>ComposeFoundationFlags.isLazyLayoutBringIntoViewContentPaddingEnabled</code>, off by default, controls whether bring-into-view requests in lazy layouts account for main-axis <code>contentPadding</code>.</li>
+        <li>Fixed an <code>IllegalArgumentException</code> in <code>BasicTextField</code> and Material <code>TextField</code> when restoring a saved scroll position whose orientation no longer matched <code>singleLine</code>. To disable the fix temporarily, set <code>ComposeFoundationFlags.isTextFieldScrollerOrientationRestoreFixEnabled = false</code> before Compose initializes.</li>
+        <li>Fixed an <code>IllegalStateException</code> when tapping Autofill in the text context menu after a <code>BasicTextField</code> leaves composition.</li>
+        <li>New <code>ComposeFoundationFlags.isTextLookaheadOptimizationEnabled</code>, default <code>false</code>; the notes give no description.</li>
+        <li>Common <code>ClipEntry</code> and <code>ClipMetadata</code> methods simplify <code>Clipboard</code> usage in shared code.</li>
+      </ul>
+      <p>Also in the UI notes: the <code>SavedStateContainer</code> accessors were renamed to <code>operator get</code>, <code>operator set</code>, <code>getOrPut</code> and <code>remove</code>, with the <code>R</code> type parameter removed. If you adopted the SavedState alphas, expect a compile break on this one.</p>
+
+      <div class="callout"><p><strong>Caveat:</strong> 1.14.0-alpha02 is an alpha. The flags above are escape hatches that may change before stable, and the notes do not restate Kotlin or compileSdk requirements for these releases. Earlier notes say 1.13.0 requires Kotlin 2.2.</p></div>
+
+      <h2>What to do</h2>
+      <ol>
+        <li><strong>Production apps:</strong> move to 1.13.1 if you use <code>LazyLayoutCacheWindow</code>; otherwise it is a low-risk bump.</li>
+        <li><strong>Accessibility:</strong> try 1.14.0-alpha02 in a debug build and walk TalkBack through screens with clipped, focusable containers before the traversal default lands in stable.</li>
+        <li><strong>Test suites:</strong> experiment with <code>runOnEachSnapshotApply</code> for state invariants that final assertions miss.</li>
+      </ol>
+
+      <div class="callout-green"><p>The pattern in this release is tightening: stricter validation, order-independent equality, fewer leaked draw states. None of it is flashy, and all of it removes a class of bug.</p></div>
+
+      <p>Sources: Compose UI and Compose Foundation release notes, developer.android.com/jetpack/androidx/releases, and the AndroidX all-channel version list, retrieved Dec 3, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('compose-1-14-0-alpha02-runonsnapshotapply-media-query-devices');
+  </script>
+</body>
+</html>

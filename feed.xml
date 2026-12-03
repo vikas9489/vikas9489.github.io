@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 02 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Thu, 03 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Compose 1.14.0-alpha02 and 1.13.1: runOnEachSnapshotApply, TV Media Query Devices and Text Fixes</title>
+      <link>https://bytevikas.com/blog/compose-1-14-0-alpha02-runonsnapshotapply-media-query-devices.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/compose-1-14-0-alpha02-runonsnapshotapply-media-query-devices.html</guid>
+      <pubDate>Thu, 03 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Compose</category>
+      <description>Compose 1.14.0-alpha02 and 1.13.1 (Dec 2, 2026): runOnEachSnapshotApply for ComposeUiTest, media query parameters in preview Devices, clipped focusable containers as accessibility traversal groups, FontVariation.Settings equality, drawText state-leak fixes, BasicTextField scroll-restore crash fix, and the LazyLayoutCacheWindow 1.13.1 patch.</description>
+    </item>
     <item>
       <title>Googlebook Linux Terminal Preview: A VM Sandbox for Agentic Android Development</title>
       <link>https://bytevikas.com/blog/googlebook-linux-terminal-preview-vm-agentic-development.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Wed, 04 Nov 2026 08:00:00 +0530</pubDate>
       <category>Subscriptions</category>
       <description>Play's subscription roadmap sorted by availability: multi-quantity seats, usage-based billing, mixed carts, bundles, dynamic grace period, retention and winback offers, plus a verified showInAppMessages sample.</description>
-    </item>
-    <item>
-      <title>Android Dev Summit 2026 Keynote: BYO Agent, Android CLI Plugins, AppFunctions Beta and Googlebook</title>
-      <link>https://bytevikas.com/blog/android-dev-summit-2026-keynote-agentic-flexible-android.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/android-dev-summit-2026-keynote-agentic-flexible-android.html</guid>
-      <pubDate>Tue, 03 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Keynote</category>
-      <description>Which Dev Summit announcements are stable, beta or alpha: Android CLI plugins for Claude Code, Codex and Antigravity, AppFunctions beta, A2UI, ML Kit Agentic API, Navigation 3 1.2 and Googlebook adaptive guidance.</description>
     </item>
   </channel>
 </rss>
