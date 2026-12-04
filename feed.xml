@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 03 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Photo Picker 1.0.0-beta01: Embedded Photo Picker in Compose Goes Stable-API, Plus Artifact Renames and HDR Transcoding</title>
+      <link>https://bytevikas.com/blog/photopicker-1-0-0-beta01-embedded-photo-picker-compose.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/photopicker-1-0-0-beta01-embedded-photo-picker-compose.html</guid>
+      <pubDate>Fri, 04 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Photos</category>
+      <description>androidx.photopicker 1.0.0-beta01 (Dec 2, 2026) promotes EmbeddedPhotoPicker, EmbeddedPhotoPickerState and rememberEmbeddedPhotoPickerState to stable APIs. A migration guide covering the artifact renames, the removed inputs parameter, location metadata access, and HDR transcoding.</description>
+    </item>
     <item>
       <title>Compose 1.14.0-alpha02 and 1.13.1: runOnEachSnapshotApply, TV Media Query Devices and Text Fixes</title>
       <link>https://bytevikas.com/blog/compose-1-14-0-alpha02-runonsnapshotapply-media-query-devices.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Thu, 05 Nov 2026 08:00:00 +0530</pubDate>
       <category>Agents</category>
       <description>AppFunctions hit release candidate on Nov 4, 2026. What changed since alpha10: AppFunctionDeclaration rename, AppFunctionContext removal, explicit isDescribedByKDoc, AppFunctionState, patternMatchers and the rc01 Gradle setup.</description>
-    </item>
-    <item>
-      <title>Google Play Subscriptions Next Era: Multi-Quantity, Usage-Based Billing, Mixed Carts and Dynamic Grace Period</title>
-      <link>https://bytevikas.com/blog/google-play-subscriptions-multi-quantity-usage-billing-dynamic-grace.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/google-play-subscriptions-multi-quantity-usage-billing-dynamic-grace.html</guid>
-      <pubDate>Wed, 04 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Subscriptions</category>
-      <description>Play's subscription roadmap sorted by availability: multi-quantity seats, usage-based billing, mixed carts, bundles, dynamic grace period, retention and winback offers, plus a verified showInAppMessages sample.</description>
     </item>
   </channel>
 </rss>

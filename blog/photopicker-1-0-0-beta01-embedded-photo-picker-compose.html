@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Picker 1.0.0-beta01: Embedded Photo Picker in Compose Goes Stable-API, Plus Artifact Renames and HDR Transcoding — bytevikas</title>
+  <meta name="description" content="androidx.photopicker 1.0.0-beta01 (Dec 2, 2026) promotes EmbeddedPhotoPicker, EmbeddedPhotoPickerState and rememberEmbeddedPhotoPickerState to stable APIs. A migration guide covering the artifact renames, the removed inputs parameter, location metadata access, and HDR transcoding." />
+  <link rel="canonical" href="https://bytevikas.com/blog/photopicker-1-0-0-beta01-embedded-photo-picker-compose.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Photo Picker 1.0.0-beta01: Embedded Photo Picker in Compose Goes Stable-API, Plus Artifact Renames and HDR Transcoding — bytevikas" />
+  <meta property="og:description" content="androidx.photopicker 1.0.0-beta01 (Dec 2, 2026) promotes EmbeddedPhotoPicker, EmbeddedPhotoPickerState and rememberEmbeddedPhotoPickerState to stable APIs. A migration guide covering the artifact renames, the removed inputs parameter, location metadata access, and HDR transcoding." />
+  <meta property="og:url" content="https://bytevikas.com/blog/photopicker-1-0-0-beta01-embedded-photo-picker-compose.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Photo Picker 1.0.0-beta01: Embedded Photo Picker in Compose Goes Stable-API, Plus Artifact Renames and HDR Transcoding — bytevikas" />
+  <meta name="twitter:description" content="androidx.photopicker 1.0.0-beta01 (Dec 2, 2026) promotes EmbeddedPhotoPicker, EmbeddedPhotoPickerState and rememberEmbeddedPhotoPickerState to stable APIs. A migration guide covering the artifact renames, the removed inputs parameter, location metadata access, and HDR transcoding." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#f4a261;--accent-dim:rgba(244,162,97,.1);--accent-border:rgba(244,162,97,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(244,162,97,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.photos{color:#f4a261;}
+
+    .callout{
+      background:rgba(244,162,97,.06);border:1px solid rgba(244,162,97,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(244,162,97,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat photos">Photos</span>
+      <span class="post-date">Dec 4, 2026</span>
+      <span class="read-time">6 min read</span>
+    </div>
+
+    <h1>Photo Picker 1.0.0-beta01: Embedded Photo Picker in Compose Goes Stable-API, Plus Artifact Renames and HDR Transcoding</h1>
+
+    <div class="post-body">
+      <p>On Dec 2, 2026 the <code>androidx.photopicker</code> library reached <strong>1.0.0-beta01</strong>. The headline change is small but meaningful: <code>ExperimentalPhotoPickerComposeApi</code> is gone, and <code>EmbeddedPhotoPicker</code>, <code>EmbeddedPhotoPickerState</code> and <code>rememberEmbeddedPhotoPickerState</code> are now stable APIs. If you tried the embedded picker in an earlier alpha, there are also renames and removals to handle on the way up.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">Stable APIs</div><div class="announce-lbl">embedded picker composable and state, no opt-in annotation</div></div>
+        <div class="announce-card"><div class="announce-num">3 artifacts</div><div class="announce-lbl">renamed to photopicker-embedded* in alpha03</div></div>
+        <div class="announce-card"><div class="announce-num">minSdk 23</div><div class="announce-lbl">APIs still need to be called from API 34</div></div>
+      </div>
+
+      <h2>1. Two different "photo pickers"</h2>
+      <p>It is easy to mix these up. The classic photo picker is launched through <code>ActivityResultContracts.PickVisualMedia</code> and <code>PickMultipleVisualMedia</code> from <code>androidx.activity</code>. It opens as a separate half-screen UI, and falls back to <code>ACTION_OPEN_DOCUMENT</code> when the picker is not available on the device. The <strong>embedded</strong> photo picker, which this library wraps, renders the picker inside your own view hierarchy through the Embedded Photopicker service. That is why the Compose entry point is a composable and the View entry point is a view.</p>
+<pre><code class="language-kotlin">// Classic: launches the system picker UI
+val pickMedia = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+    if (uri != null) Log.d("PhotoPicker", "Selected URI: $uri")
+}
+pickMedia.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))</code></pre>
+
+      <h2>2. What beta01 changes</h2>
+      <p>The 1.0.0-beta01 release notes list a single API change: the experimental opt-in is removed and the three Compose symbols above are promoted to stable. That is the signal to start adopting it in production-bound code, subject to the usual beta caveats. The library provides separate integrations for Compose and for Android Views.</p>
+
+      <h2>3. Migration from the alphas</h2>
+      <p>Most of the work lands in alpha03 (Oct 21, 2026), so if you skipped it, read this list before bumping the version:</p>
+      <ul>
+        <li><strong>Artifact renames:</strong> <code>photopicker</code> became <code>photopicker-embedded</code> (package <code>androidx.photopicker.embedded</code>), <code>photopicker-compose</code> became <code>photopicker-embedded-compose</code> (package <code>androidx.photopicker.embedded.compose</code>), and <code>photopicker-testing</code> became <code>photopicker-embedded-testing</code> (package <code>androidx.photopicker.embedded.testing</code>).</li>
+        <li><strong>Contracts moved:</strong> <code>PickVisualMedia</code>, <code>PickMultipleVisualMedia</code> and <code>PickVisualMediaRequest</code> migrated to a new <code>photopicker-activity</code> artifact.</li>
+        <li><strong>State refactor:</strong> <code>EmbeddedPhotoPickerState</code> now exposes <code>surfacePackage</code> and <code>notifyVisibilityChanged</code>, and there is an <code>onError</code> callback.</li>
+        <li><strong><code>inputs</code> removed:</strong> <code>rememberEmbeddedPhotoPickerState</code> no longer takes an <code>inputs</code> parameter. To reset state when inputs change, wrap the call in a <code>key</code> block.</li>
+      </ul>
+<pre><code class="language-kotlin">// Before (alpha01/02): inputs param reset the state
+// val state = rememberEmbeddedPhotoPickerState(inputs = arrayOf(albumId), ...)
+
+// After (alpha03+ and beta01): key {} resets it
+key(albumId) {
+    val state = rememberEmbeddedPhotoPickerState(/* your configuration */)
+    EmbeddedPhotoPicker(state = state)
+}</code></pre>
+      <p>The snippet above is illustrative of the <code>key</code> pattern the release notes describe. Check the generated API reference for the exact parameter lists of the composable and the remember function before copying it, since I only verified the names, not the full signatures.</p>
+
+      <h2>4. Gradle coordinates</h2>
+      <p>The 1.0.0-beta01 page still shows the dependency lines with the original artifact names, while the alpha03 notes describe the renames. Because those two pages disagree, resolve it in your own build: try the coordinates from the beta01 page first, and if resolution fails, use the <code>-embedded</code> names.</p>
+<pre><code class="language-kotlin">dependencies {
+    // As listed on the 1.0.0-beta01 release page
+    implementation("androidx.photopicker:photopicker-compose:1.0.0-beta01")
+    implementation("androidx.photopicker:photopicker:1.0.0-beta01")
+
+    // Names described in the alpha03 release notes
+    // implementation("androidx.photopicker:photopicker-embedded-compose:1.0.0-beta01")
+}</code></pre>
+
+      <div class="callout"><p><strong>Build requirements:</strong> alpha02 and alpha03 note that Compose libraries moved to a compileSdk 37 / 37.1 baseline, which needs AGP 9.2.0 or higher when using Compose. Alpha03 also updated <code>lifecycle-runtime</code> to 2.10.0.</p></div>
+
+      <h2>5. minSdk 23, but call from API 34</h2>
+      <p>Alpha02 lowered the libraries' <code>minSdk</code> to 23 so you can depend on them without raising your app's floor, while the embedded APIs themselves still need to be called starting from API 34. Gate the UI and fall back to the classic picker:</p>
+<pre><code class="language-kotlin">val canEmbed = Build.VERSION.SDK_INT >= 34
+
+if (canEmbed) {
+    // render EmbeddedPhotoPicker(...) inside your layout
+} else {
+    // launch PickVisualMedia via the activity result contract
+}</code></pre>
+
+      <h2>6. Location metadata and HDR transcoding</h2>
+      <p>Alpha03 added <code>setLocationMetadataAccessRequested</code> to <code>PickVisualMediaRequest</code> and an <code>EXTRA_SYSTEM_FALLBACK_PICK_IMAGES_REQUEST_LOCATION_METADATA_ACCESS</code> constant on <code>PickVisualMedia</code> for system fallback pickers, so an app that needs photo location can ask for it explicitly.</p>
+      <p>The platform photo picker docs also describe opt-in HDR transcoding for Android 13+: pass a <code>MediaCapabilities</code> object listing the HDR types your app can play via <code>setMediaCapabilitiesForTranscoding</code>, and the picker converts other HDR videos to SDR. The docs note a 1 minute video length limit, that transcoding creates a new file, and that it needs Activity 1.11.0-alpha01 or later. Passing <code>null</code> disables it.</p>
+<pre><code class="language-kotlin">@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+fun launchVideoPicker() {
+    val caps = MediaCapabilities.Builder()
+        .addSupportedHdrType(MediaCapabilities.HdrType.TYPE_HLG10)
+        .build()
+
+    pickMedia.launch(
+        PickVisualMediaRequest.Builder()
+            .setMediaType(PickVisualMedia.VideoOnly)
+            .setMediaCapabilitiesForTranscoding(caps)
+            .build()
+    )
+}</code></pre>
+
+      <h2>7. Testing</h2>
+      <p>The testing artifact ships <code>TestEmbeddedPhotoPickerProvider</code>, introduced in alpha01, so you can exercise flows that depend on the embedded picker without the real service.</p>
+
+      <h2>Upgrade checklist</h2>
+      <ol>
+        <li>Remove <code>@OptIn(ExperimentalPhotoPickerComposeApi::class)</code> usages.</li>
+        <li>Update artifact coordinates and imports to the <code>embedded</code> packages if your resolution requires them.</li>
+        <li>Replace any <code>inputs</code> argument with a <code>key</code> block.</li>
+        <li>Handle the new <code>onError</code> callback.</li>
+        <li>Gate embedded usage on API 34 and keep the classic contract as the fallback.</li>
+        <li>Confirm AGP 9.2.0+ and compileSdk 37.1 if your module uses Compose.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: media pipelines downstream of the picker are covered in <a href="media3-1-12-0-rc01-crypto-info-okhttp-errors-hls-fixes.html">Media3 1.12.0-rc01</a>, and HDR handling in <a href="android-17-eclipsa-video-hdr.html">Eclipsa Video on Android 17</a>.</p></div>
+
+      <p>Source: AndroidX photopicker release notes (1.0.0-beta01, alpha03, alpha02, alpha01) and the Android photo picker documentation, retrieved Dec 4, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('photopicker-1-0-0-beta01-embedded-photo-picker-compose');
+  </script>
+</body>
+</html>
