@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 04 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Biometric 1.4.0 Stable: What rc01 Fixed in rememberAuthenticationLauncher and R8 on compileSdk 37</title>
+      <link>https://bytevikas.com/blog/biometric-1-4-0-stable-rc01-launcher-fixes.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/biometric-1-4-0-stable-rc01-launcher-fixes.html</guid>
+      <pubDate>Sat, 05 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Biometric</category>
+      <description>AndroidX Biometric 1.4.0 stable (Dec 2, 2026) with biometric-compose 1.4.0: the rc01 fix for rememberAuthenticationLauncher re-subscribing on ON_START, the R8 FingerprintManager callback fix for compileSdk 37, and an upgrade checklist from beta01.</description>
+    </item>
     <item>
       <title>Photo Picker 1.0.0-beta01: Embedded Photo Picker in Compose Goes Stable-API, Plus Artifact Renames and HDR Transcoding</title>
       <link>https://bytevikas.com/blog/photopicker-1-0-0-beta01-embedded-photo-picker-compose.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Fri, 06 Nov 2026 08:00:00 +0530</pubDate>
       <category>Intelligence</category>
       <description>Three ways system agents like Gemini can act in your app: AppFunctions (Android MCP), a remote MCP server and OEM Computer Control. What each demands, when to pick which, plus on-device agents with ML Kit and Gemini Nano 4.</description>
-    </item>
-    <item>
-      <title>AppFunctions 1.0.0-rc01: Every Breaking Change Since alpha10, and How to Migrate</title>
-      <link>https://bytevikas.com/blog/appfunctions-1-0-rc01-migration-from-alpha10.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/appfunctions-1-0-rc01-migration-from-alpha10.html</guid>
-      <pubDate>Thu, 05 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Agents</category>
-      <description>AppFunctions hit release candidate on Nov 4, 2026. What changed since alpha10: AppFunctionDeclaration rename, AppFunctionContext removal, explicit isDescribedByKDoc, AppFunctionState, patternMatchers and the rc01 Gradle setup.</description>
     </item>
   </channel>
 </rss>

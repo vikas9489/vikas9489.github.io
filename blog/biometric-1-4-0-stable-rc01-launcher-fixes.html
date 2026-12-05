@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biometric 1.4.0 Stable: What rc01 Fixed in rememberAuthenticationLauncher and R8 on compileSdk 37 — bytevikas</title>
+  <meta name="description" content="AndroidX Biometric 1.4.0 stable (Dec 2, 2026) with biometric-compose 1.4.0: the rc01 fix for rememberAuthenticationLauncher re-subscribing on ON_START, the R8 FingerprintManager callback fix for compileSdk 37, and an upgrade checklist from beta01." />
+  <link rel="canonical" href="https://bytevikas.com/blog/biometric-1-4-0-stable-rc01-launcher-fixes.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Biometric 1.4.0 Stable: What rc01 Fixed in rememberAuthenticationLauncher and R8 on compileSdk 37 — bytevikas" />
+  <meta property="og:description" content="AndroidX Biometric 1.4.0 stable (Dec 2, 2026) with biometric-compose 1.4.0: the rc01 fix for rememberAuthenticationLauncher re-subscribing on ON_START, the R8 FingerprintManager callback fix for compileSdk 37, and an upgrade checklist from beta01." />
+  <meta property="og:url" content="https://bytevikas.com/blog/biometric-1-4-0-stable-rc01-launcher-fixes.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Biometric 1.4.0 Stable: What rc01 Fixed in rememberAuthenticationLauncher and R8 on compileSdk 37 — bytevikas" />
+  <meta name="twitter:description" content="AndroidX Biometric 1.4.0 stable (Dec 2, 2026) with biometric-compose 1.4.0: the rc01 fix for rememberAuthenticationLauncher re-subscribing on ON_START, the R8 FingerprintManager callback fix for compileSdk 37, and an upgrade checklist from beta01." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#e9c46a;--accent-dim:rgba(233,196,106,.1);--accent-border:rgba(233,196,106,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(233,196,106,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+
+    .callout{
+      background:rgba(233,196,106,.06);border:1px solid rgba(233,196,106,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(233,196,106,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat biometric">Biometric</span>
+      <span class="post-date">Dec 5, 2026</span>
+      <span class="read-time">4 min read</span>
+    </div>
+
+    <h1>Biometric 1.4.0 Stable: What rc01 Fixed in rememberAuthenticationLauncher and R8 on compileSdk 37</h1>
+
+    <div class="post-body">
+      <p>On Dec 2, 2026 AndroidX shipped <strong>androidx.biometric 1.4.0</strong> and <strong>androidx.biometric:biometric-compose 1.4.0</strong> as stable. The stable entry itself only links a commit log, so the useful information sits in the 1.4.0-rc01 notes (Nov 18, 2026) that preceded it. I covered the alpha features in the <a href="biometric-1-4-0-beta01-compose-launcher-multiple-fallbacks.html">beta01 post</a>; this one is about what changed on the way to stable and what to check before you bump.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.4.0</div><div class="announce-lbl">stable, released Dec 2, 2026 (biometric and biometric-compose)</div></div>
+        <div class="announce-card"><div class="announce-num">2</div><div class="announce-lbl">bug fixes listed in rc01 (Nov 18, 2026)</div></div>
+        <div class="announce-card"><div class="announce-num">API 23</div><div class="announce-lbl">default minSdk since alpha05</div></div>
+      </div>
+
+      <div class="callout"><p><strong>Scope note:</strong> the 1.4.0 and beta01 entries list no per-change notes. The only itemized changes between beta01 (Nov 4) and stable are the two rc01 bug fixes below. If a later commit changed behavior without a note, it is not covered here.</p></div>
+
+      <h2>1. The launcher no longer re-subscribes on ON_START</h2>
+      <p>rc01 fixed an issue where a completed or disposed <code>rememberAuthenticationLauncher</code> or <code>AuthenticationResultLauncher</code> re-subscribed on <code>ON_START</code> and intercepted results from subsequent authentication requests.</p>
+      <p>In practice this matters for screens that authenticate more than once: for example an unlock gate, followed later by a second prompt guarding a payment. With the old behavior a stale launcher could pick up the second result. On stable that is fixed, so if you added workarounds (recreating the launcher with a key, or ignoring results by request id), re-test and remove them.</p>
+<pre><code class="language-kotlin">@Composable
+fun SensitiveActionScreen(onConfirmed: () -&gt; Unit) {
+    // One launcher per purpose; after 1.4.0-rc01 a finished launcher
+    // no longer reacts to results meant for a later request.
+    val unlockLauncher = rememberAuthenticationLauncher(/* result callback */)
+    val confirmLauncher = rememberAuthenticationLauncher(/* result callback */)
+
+    // build a BiometricRequest or CredentialRequest and call launch(...)
+}</code></pre>
+      <div class="callout-green"><p>The snippet is a shape sketch of the documented pattern (the release notes name <code>rememberAuthenticationLauncher</code> but do not give its parameter list). Check the API reference for the exact signature in your version.</p></div>
+
+      <h2>2. R8 and FingerprintManager callbacks on API below 28</h2>
+      <p>The second rc01 fix: R8 stripped <code>FingerprintManager.AuthenticationCallback</code> methods on API levels below 28 when apps were compiled with <code>compileSdk = 37</code>. The symptom would be fingerprint authentication silently not delivering callbacks on older devices in release builds only, which is easy to miss because debug builds do not shrink.</p>
+      <ul>
+        <li>If you compile against 37 and still support API 23 to 27, move to 1.4.0 before shipping a release build.</li>
+        <li>Test a minified release build on an old-API emulator or device, not just debug.</li>
+      </ul>
+
+      <h2>3. Dependency lines</h2>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.biometric:biometric:1.4.0")
+    implementation("androidx.biometric:biometric-compose:1.4.0")
+}</code></pre>
+      <p>Keep both artifacts on the same version. The release page's own sample still shows <code>biometric-ktx</code> at <code>1.4.0-alpha02</code>; the activity-result API from alpha03 was introduced to replace that module, so new code should not depend on it.</p>
+
+      <h2>Upgrade checklist from beta01</h2>
+      <ul>
+        <li>Bump <code>biometric</code> and <code>biometric-compose</code> to 1.4.0.</li>
+        <li>Re-run flows that authenticate twice in one screen and delete any stale-launcher workarounds.</li>
+        <li>Build and test a minified release on API below 28 if you compile with <code>compileSdk = 37</code>.</li>
+        <li>Handle <code>AuthenticationResult.CustomFallbackSelected</code> before using multiple fallbacks (Android 36.1 and up).</li>
+        <li>Confirm your minSdk is 23 or higher, and replace direct <code>FingerprintManagerCompat</code> calls.</li>
+      </ul>
+
+      <p>Sources: the AndroidX Biometric release notes page (<code>developer.android.com/jetpack/androidx/releases/biometric</code>) and the AndroidX all-channel release list, both retrieved Dec 5, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('biometric-1-4-0-stable-rc01-launcher-fixes');
+  </script>
+</body>
+</html>
