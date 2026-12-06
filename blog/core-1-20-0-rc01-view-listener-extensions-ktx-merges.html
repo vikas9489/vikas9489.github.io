@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Core 1.20.0-rc01: Lifecycle-Scoped View Listener Extensions, plus the Preference and Transition ktx Merges — bytevikas</title>
+  <meta name="description" content="AndroidX Core 1.20.0-rc01 (Dec 2, 2026): lifecycle-aware View.addOnGlobalLayoutListener and addOnPreDrawListener extensions, ShortcutInfoCompat capability binding deprecation, plus Preference 1.3.0-alpha01 and Transition 1.8.0-alpha01 merging their ktx artifacts into the main library." />
+  <link rel="canonical" href="https://bytevikas.com/blog/core-1-20-0-rc01-view-listener-extensions-ktx-merges.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Core 1.20.0-rc01: Lifecycle-Scoped View Listener Extensions, plus the Preference and Transition ktx Merges — bytevikas" />
+  <meta property="og:description" content="AndroidX Core 1.20.0-rc01 (Dec 2, 2026): lifecycle-aware View.addOnGlobalLayoutListener and addOnPreDrawListener extensions, ShortcutInfoCompat capability binding deprecation, plus Preference 1.3.0-alpha01 and Transition 1.8.0-alpha01 merging their ktx artifacts into the main library." />
+  <meta property="og:url" content="https://bytevikas.com/blog/core-1-20-0-rc01-view-listener-extensions-ktx-merges.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Core 1.20.0-rc01: Lifecycle-Scoped View Listener Extensions, plus the Preference and Transition ktx Merges — bytevikas" />
+  <meta name="twitter:description" content="AndroidX Core 1.20.0-rc01 (Dec 2, 2026): lifecycle-aware View.addOnGlobalLayoutListener and addOnPreDrawListener extensions, ShortcutInfoCompat capability binding deprecation, plus Preference 1.3.0-alpha01 and Transition 1.8.0-alpha01 merging their ktx artifacts into the main library." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#b5838d;--accent-dim:rgba(181,131,141,.1);--accent-border:rgba(181,131,141,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(181,131,141,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.core{color:#b5838d;}
+
+    .callout{
+      background:rgba(181,131,141,.06);border:1px solid rgba(181,131,141,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(181,131,141,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat core">Core</span>
+      <span class="post-date">Dec 6, 2026</span>
+      <span class="read-time">5 min read</span>
+    </div>
+
+    <h1>Core 1.20.0-rc01: Lifecycle-Scoped View Listener Extensions, plus the Preference and Transition ktx Merges</h1>
+
+    <div class="post-body">
+      <p>Two weeks after <strong>1.20.0-alpha01</strong>, AndroidX Core jumped straight to <strong>1.20.0-rc01</strong> on Dec 2, 2026. The release notes list no beta, and no bug fixes or dependency updates for rc01. What it does add is one genuinely useful API group for View-based code, and one deprecation to check. The same day, two other maintenance-mode libraries, Preference and Transition, shipped alphas whose main change is folding their <code>-ktx</code> artifacts into the main library. All names and dates below come from the official release notes, retrieved Dec 6, 2026.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.20.0-rc01</div><div class="announce-lbl">core, core-ktx, core-testing, Dec 2, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">1.3.0-alpha01</div><div class="announce-lbl">Preference, ktx merged in</div></div>
+        <div class="announce-card"><div class="announce-num">1.8.0-alpha01</div><div class="announce-lbl">Transition, ktx merged in</div></div>
+      </div>
+
+      <h2>1. View listener extensions that clean up after themselves</h2>
+      <p>The notes add <code>View</code> extensions such as <code>addOnGlobalLayoutListener</code> and <code>addOnPreDrawListener</code>. They take either a <code>LifecycleOwner</code> or a <code>View</code> as a scope, and they remove the <code>ViewTreeObserver</code> listener when the owner is destroyed or the view is detached.</p>
+      <p>That targets a classic leak: registering a listener on <code>viewTreeObserver</code> and forgetting to remove it. The notes do not give exact signatures, so this sketch shows the intended usage shape. Check parameter order in the API reference.</p>
+<pre><code class="language-kotlin">// Before: manual add/remove, easy to leak or to remove from the wrong observer
+val listener = ViewTreeObserver.OnGlobalLayoutListener { measureHeader() }
+binding.root.viewTreeObserver.addOnGlobalLayoutListener(listener)
+override fun onDestroyView() {
+    binding.root.viewTreeObserver.removeOnGlobalLayoutListener(listener)
+    super.onDestroyView()
+}
+
+// After (shape per the 1.20.0-rc01 notes; verify the signature):
+binding.root.addOnGlobalLayoutListener(viewLifecycleOwner) { measureHeader() }</code></pre>
+      <p>Per the notes, the removal is tied to the scope you pass, so there is no <code>onDestroyView</code> bookkeeping left to forget.</p>
+
+      <h2>2. ShortcutInfoCompat capability binding deprecated</h2>
+      <p><code>ShortcutInfoCompat.Builder.addCapabilityBinding</code> is deprecated in rc01. The notes also say <code>ShortcutInfoChangeListener</code> is <strong>no longer invoked for apps targeting API level 38 or higher</strong>. If you register app shortcuts with capability bindings or listen for shortcut changes, grep for both before you raise targetSdk.</p>
+
+      <h2>3. What carries over from alpha01</h2>
+      <p>Since there is no beta, rc01 is the first release candidate for everything in the alpha, as listed in the release notes:</p>
+      <ul>
+        <li><strong>Picture-in-Picture:</strong> fallback PiP in <code>androidx.core.pip</code>; <code>BasicPictureInPicture</code> and <code>VideoPlaybackPictureInPicture</code> require an <code>Executor</code> and a <code>commit()</code> call; <code>ContentPipCallback</code> methods renamed to <code>onInit</code>, <code>onPrepare</code>, <code>onAttach</code>, <code>onFinish</code>, with <code>onError(Throwable)</code> added.</li>
+        <li><strong>Rename:</strong> <code>ScreenOrientationCompat</code> became <code>ScreenOrientation</code>.</li>
+        <li><strong>Kotlin helpers:</strong> reified <code>Bundle</code> extensions and the <code>SparseArray</code> family (<code>any</code>, <code>all</code>, <code>none</code>, <code>getOrPut</code>, and <code>sparseArrayOf</code> style builders).</li>
+        <li><strong>Fixes:</strong> <code>FingerprintManagerCompat</code> delegates to the platform again, an <code>IllegalArgumentException</code> from <code>WindowInsetsCompat</code> during rotation on Android 11 is fixed, and a set of core-telecom routing fixes landed.</li>
+      </ul>
+      <p>I covered those in detail in <a href="core-1-20-0-alpha01-pip-fallback-screenorientation-telecom-fixes.html">the alpha01 post</a>. The compileSdk 37.2 note for Compose libraries from that release still applies if you float versions.</p>
+
+      <h2>4. Preference 1.3.0-alpha01: ktx merged, still maintenance mode</h2>
+      <p>Preference 1.3.0-alpha01 was released on Dec 2, 2026 and the notes say it is &quot;released primarily to enable us to merge preference-ktx into preference.&quot; All Kotlin extensions are now part of the main <code>preference</code> artifact, and <code>preference-ktx</code> is an empty artifact kept for compatibility. The library is explicitly marked maintenance mode: critical fixes only, no new features planned.</p>
+      <p>Other listed changes: <code>minSdk</code> moves from 21 to 23, JSpecify nullness annotations (the notes recommend <code>-Xjspecify-annotations=strict</code> and <code>-Xtype-enhancement-improvements-strict-mode</code>), obsolete <code>@RequiresApi(21)</code> annotations removed, <code>ViewCompat.LAYOUT_DIRECTION_*</code> APIs deprecated, and the lifecycle-runtime dependency updated to 2.10.0 for the bundled lint checks with AGP 9.5.0-alpha04 or later. A <code>PreferenceHeaderFragmentCompat</code> back-button fix for wrapped Fragment contexts, including Hilt <code>@AndroidEntryPoint</code>, is also listed.</p>
+
+      <h2>5. Transition 1.8.0-alpha01: the same merge</h2>
+      <p>Transition 1.8.0-alpha01 (Dec 2, 2026) has one listed change: <code>transition-ktx</code> is merged into the transition library, and <code>transition-ktx</code> is now an empty artifact for compatibility. The page also carries the maintenance-mode caution and recommends Jetpack Compose for new UI.</p>
+
+      <h2>What to change in Gradle</h2>
+      <p>Nothing breaks, because the ktx artifacts still resolve. When you move to the new lines you can drop the second dependency:</p>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.core:core-ktx:1.20.0-rc01")
+    // Preference 1.3.0-alpha01: ktx extensions are now in the main artifact
+    implementation("androidx.preference:preference:1.3.0-alpha01")
+    // Transition 1.8.0-alpha01: same
+    implementation("androidx.transition:transition:1.8.0-alpha01")
+}</code></pre>
+
+      <h2>Should you adopt it?</h2>
+      <ol>
+        <li><strong>Core rc01:</strong> reasonable to try on a branch now. A release candidate with no listed fixes beyond the API additions suggests a stable 1.20.0 is close, but the notes do not give a date.</li>
+        <li><strong>Preference and Transition alphas:</strong> stay on stable (1.2.1 and 1.7.2) in production. The alpha line exists mainly for the ktx merge.</li>
+        <li><strong>Listener cleanup:</strong> if you have manual <code>ViewTreeObserver</code> add/remove pairs, the new extensions are the first thing worth migrating.</li>
+        <li><strong>Targeting API 38:</strong> audit <code>ShortcutInfoChangeListener</code> usage first.</li>
+      </ol>
+
+      <div class="callout-green"><p>Small releases like this are where leaks and double-dependency clutter quietly get fixed. Lifecycle-scoped listeners and one fewer artifact per library cost almost nothing to adopt.</p></div>
+
+      <p>Sources: AndroidX Core, Preference and Transition release notes (developer.android.com), retrieved Dec 6, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('core-1-20-0-rc01-view-listener-extensions-ktx-merges');
+  </script>
+</body>
+</html>

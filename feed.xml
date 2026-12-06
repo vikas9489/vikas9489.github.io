@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 05 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Core 1.20.0-rc01: Lifecycle-Scoped View Listener Extensions, plus the Preference and Transition ktx Merges</title>
+      <link>https://bytevikas.com/blog/core-1-20-0-rc01-view-listener-extensions-ktx-merges.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/core-1-20-0-rc01-view-listener-extensions-ktx-merges.html</guid>
+      <pubDate>Sun, 06 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Core</category>
+      <description>AndroidX Core 1.20.0-rc01 (Dec 2, 2026): lifecycle-aware View.addOnGlobalLayoutListener and addOnPreDrawListener extensions, ShortcutInfoCompat capability binding deprecation, plus Preference 1.3.0-alpha01 and Transition 1.8.0-alpha01 merging their ktx artifacts into the main library.</description>
+    </item>
     <item>
       <title>Biometric 1.4.0 Stable: What rc01 Fixed in rememberAuthenticationLauncher and R8 on compileSdk 37</title>
       <link>https://bytevikas.com/blog/biometric-1-4-0-stable-rc01-launcher-fixes.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Sat, 07 Nov 2026 08:00:00 +0530</pubDate>
       <category>XR</category>
       <description>XREAL AURA wired glasses launch with stable Jetpack SceneCore, ARCore and XR Runtime, stable Geospatial APIs, the Android XR Engine Hub for Unity, Godot and Unreal, and ML Kit Text to Speech for audio-first eyewear.</description>
-    </item>
-    <item>
-      <title>The Android Intelligence System: AppFunctions, Remote MCP or Computer Control, and Which One Your App Needs</title>
-      <link>https://bytevikas.com/blog/android-intelligence-system-appfunctions-mcp-computer-control.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/android-intelligence-system-appfunctions-mcp-computer-control.html</guid>
-      <pubDate>Fri, 06 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Intelligence</category>
-      <description>Three ways system agents like Gemini can act in your app: AppFunctions (Android MCP), a remote MCP server and OEM Computer Control. What each demands, when to pick which, plus on-device agents with ML Kit and Gemini Nano 4.</description>
     </item>
   </channel>
 </rss>
