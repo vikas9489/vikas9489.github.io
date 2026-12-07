@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 06 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Security State 1.1.0: Check Patch Level, CVEs and Pending Updates from Your App</title>
+      <link>https://bytevikas.com/blog/security-state-1-1-0-patch-level-cves-update-check.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/security-state-1-1-0-patch-level-cves-update-check.html</guid>
+      <pubDate>Mon, 07 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Patching</category>
+      <description>androidx.security:security-state 1.1.0 stable (Sep 9, 2026) and 1.2.0-alpha01 (Dec 2, 2026): SecurityPatchState for device and published patch levels, areCvesPatched, queryAllAvailableUpdates, isDeviceFullyUpdated, and the new per-component check times in UpdateCheckResult.</description>
+    </item>
     <item>
       <title>Core 1.20.0-rc01: Lifecycle-Scoped View Listener Extensions, plus the Preference and Transition ktx Merges</title>
       <link>https://bytevikas.com/blog/core-1-20-0-rc01-view-listener-extensions-ktx-merges.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Sun, 08 Nov 2026 08:00:00 +0530</pubDate>
       <category>Compose</category>
       <description>Dev Summit Compose round-up: Compose 1.13 Grid and FlexBox, rewritten BasicTextField, AppState and Navigation 3 deep links, plus the new Compose performance Android skill turned into a seven-category code-review checklist with Kotlin examples.</description>
-    </item>
-    <item>
-      <title>Android XR Goes Production: XREAL AURA, Stable Jetpack XR, Geospatial APIs and the Engine Hub</title>
-      <link>https://bytevikas.com/blog/android-xr-xreal-aura-stable-jetpack-xr-engine-hub.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/android-xr-xreal-aura-stable-jetpack-xr-engine-hub.html</guid>
-      <pubDate>Sat, 07 Nov 2026 08:00:00 +0530</pubDate>
-      <category>XR</category>
-      <description>XREAL AURA wired glasses launch with stable Jetpack SceneCore, ARCore and XR Runtime, stable Geospatial APIs, the Android XR Engine Hub for Unity, Godot and Unreal, and ML Kit Text to Speech for audio-first eyewear.</description>
     </item>
   </channel>
 </rss>

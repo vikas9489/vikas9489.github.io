@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security State 1.1.0: Check Patch Level, CVEs and Pending Updates from Your App — bytevikas</title>
+  <meta name="description" content="androidx.security:security-state 1.1.0 stable (Sep 9, 2026) and 1.2.0-alpha01 (Dec 2, 2026): SecurityPatchState for device and published patch levels, areCvesPatched, queryAllAvailableUpdates, isDeviceFullyUpdated, and the new per-component check times in UpdateCheckResult." />
+  <link rel="canonical" href="https://bytevikas.com/blog/security-state-1-1-0-patch-level-cves-update-check.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Security State 1.1.0: Check Patch Level, CVEs and Pending Updates from Your App — bytevikas" />
+  <meta property="og:description" content="androidx.security:security-state 1.1.0 stable (Sep 9, 2026) and 1.2.0-alpha01 (Dec 2, 2026): SecurityPatchState for device and published patch levels, areCvesPatched, queryAllAvailableUpdates, isDeviceFullyUpdated, and the new per-component check times in UpdateCheckResult." />
+  <meta property="og:url" content="https://bytevikas.com/blog/security-state-1-1-0-patch-level-cves-update-check.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Security State 1.1.0: Check Patch Level, CVEs and Pending Updates from Your App — bytevikas" />
+  <meta name="twitter:description" content="androidx.security:security-state 1.1.0 stable (Sep 9, 2026) and 1.2.0-alpha01 (Dec 2, 2026): SecurityPatchState for device and published patch levels, areCvesPatched, queryAllAvailableUpdates, isDeviceFullyUpdated, and the new per-component check times in UpdateCheckResult." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#ffbf69;--accent-dim:rgba(255,191,105,.1);--accent-border:rgba(255,191,105,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(255,191,105,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.patching{color:#ffbf69;}
+
+    .callout{
+      background:rgba(255,191,105,.06);border:1px solid rgba(255,191,105,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(255,191,105,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat patching">Patching</span>
+      <span class="post-date">Dec 7, 2026</span>
+      <span class="read-time">6 min read</span>
+    </div>
+
+    <h1>Security State 1.1.0: Check Patch Level, CVEs and Pending Updates from Your App</h1>
+
+    <div class="post-body">
+      <p>If your app gates sensitive features on how patched the device is (banking, enterprise, health), you have probably parsed <code>Build.VERSION.SECURITY_PATCH</code> by hand. The <code>androidx.security:security-state</code> library wraps that, and goes further: Mainline module and kernel patch levels, published bulletin data, CVE checks and pending-update discovery. <strong>1.1.0</strong> is its first stable release (Sep 9, 2026), and <strong>1.2.0-alpha01</strong> landed on Dec 2, 2026 with a small but useful freshness API. Everything below comes from the official release notes and API reference, retrieved Dec 7, 2026.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.1.0</div><div class="announce-lbl">security-state stable, Sep 9, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">1.2.0-alpha01</div><div class="announce-lbl">security-state, Dec 2, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">1.1.0-alpha01</div><div class="announce-lbl">security-state-provider, Dec 2, 2026</div></div>
+      </div>
+
+      <h2>1. What SecurityPatchState gives you</h2>
+      <p>The release notes for 1.1.0 list these capabilities:</p>
+      <ul>
+        <li><strong>Unified patch level query:</strong> one view of security patch levels across the system, system modules (Mainline) and kernel, through <code>SecurityPatchState</code>.</li>
+        <li><strong>Pending update discovery:</strong> <code>queryAllAvailableUpdates()</code> and <code>fetchAvailableSecurityPatchLevel()</code> aggregate data from registered on-device update providers.</li>
+        <li><strong>CVE verification:</strong> <code>areCvesPatched()</code> checks whether specific CVEs are resolved, including vendor supplemental patch records.</li>
+        <li><strong>Readiness check:</strong> <code>isDeviceFullyUpdated()</code> reports whether the device has all available security patches.</li>
+        <li><strong>Report URLs:</strong> <code>createVulnerabilityReportUrl()</code> builds the URL for the vulnerability report data.</li>
+        <li><strong>Async:</strong> Kotlin coroutines plus Java <code>ListenableFuture</code> variants.</li>
+      </ul>
+      <p>Components are string constants: <code>COMPONENT_SYSTEM</code> (the <code>ro.build.version.security_patch</code> value, as a date), <code>COMPONENT_SYSTEM_MODULES</code> (date) and <code>COMPONENT_KERNEL</code> (a kernel version). The <code>@Component</code> annotation also accepts <code>VENDOR</code>.</p>
+
+      <h2>2. The recommended usage pattern</h2>
+      <p>The class docs give a three-step pattern: call <code>createVulnerabilityReportUrl</code> and download the JSON report, create <code>SecurityPatchState</code> with that JSON string, then call <code>getPublishedSecurityPatchLevel</code> or the other APIs. If you only need the device patch level, the JSON is optional; published and available levels need it. The URL function requires API 26. The download itself is your code, so <code>downloadJson</code> below is a placeholder.</p>
+<pre><code class="language-kotlin">suspend fun auditDevice(context: Context): Boolean {
+    val reportUrl = SecurityPatchState.createVulnerabilityReportUrl()
+    val json = downloadJson(reportUrl.toString())   // your HTTP client, off the main thread
+
+    val state = SecurityPatchState(
+        context = context.applicationContext,
+        vulnerabilityReportJsonString = json,
+    )
+
+    val device = state.getDeviceSecurityPatchLevel(SecurityPatchState.COMPONENT_SYSTEM)
+    val published = state.getPublishedSecurityPatchLevel(SecurityPatchState.COMPONENT_SYSTEM)
+    Log.i("Patch", "device=$device published=$published")
+
+    return state.isDeviceFullyUpdated()
+}</code></pre>
+      <p>Note the throws contracts from the reference: <code>getPublishedSecurityPatchLevel</code> throws <code>IllegalStateException</code> if the report is not loaded, and <code>loadVulnerabilityReport</code> is <code>@WorkerThread</code> and throws <code>IllegalArgumentException</code> on malformed JSON. Wrap both.</p>
+
+      <h2>3. Checking specific CVEs</h2>
+      <p><code>areCvesPatched(cveList)</code> takes identifiers in the form <code>CVE-YYYY-NNNNN</code> and returns true only if all of them are patched. The 1.1.0-alpha01 notes say it was updated for the Android Security Bulletin Risk Based Update System (RBUS) structure, so supplemental OEM patches count even when the device patch level date does not change.</p>
+<pre><code class="language-kotlin">val required = listOf("CVE-2026-12345", "CVE-2026-23456")   // placeholders
+val safe = state.areCvesPatched(required)
+if (!safe) showUpdateRequiredScreen()</code></pre>
+      <div class="callout"><p><strong>Client-side check only.</strong> This runs on the device you are trying to judge. Treat it as a UX and risk signal, not a trust anchor. For anything high-stakes, pair it with server-side attestation.</p></div>
+
+      <h2>4. Finding out an update is pending</h2>
+      <p><code>queryAllAvailableUpdates(timeoutMillis)</code> discovers trusted services that implement the update-info protocol (the docs name the system updater and Google Play as examples), queries them concurrently and returns a <code>List&lt;UpdateCheckResult&gt;</code>. The docs warn it performs IPC, may suspend on a network fetch if a provider cache is stale, and that the default timeout is <code>UPDATE_INFO_SERVICE_BINDING_TIMEOUT_MS</code> (5000 ms). <code>fetchAvailableSecurityPatchLevel</code> collapses this: if several providers report updates for one component it picks the newest, and if nothing newer than the device exists it returns the current device level.</p>
+<pre><code class="language-kotlin">val available = state.fetchAvailableSecurityPatchLevel(
+    component = SecurityPatchState.COMPONENT_SYSTEM,
+    timeoutMillis = 3_000,
+)
+val device = state.getDeviceSecurityPatchLevel(SecurityPatchState.COMPONENT_SYSTEM)
+val updatePending = available &gt; device   // SecurityPatchLevel is Comparable</code></pre>
+      <p>The reference cautions that the value reflects the update client's server-side knowledge and may not be real-time if the client is rate limited or on battery saver.</p>
+
+      <h2>5. What 1.2.0-alpha01 adds: per-component freshness</h2>
+      <p>Each <code>UpdateCheckResult</code> already carries a provider-wide <code>lastCheckTimeMillis</code>. The reference notes this is misleading when a provider checks several components, because the time may come from a different component. 1.2.0-alpha01 adds <code>componentLastCheckTimesMillis</code> and <code>getLastCheckTimeMillis(component)</code>. The latter returns <code>0</code> when no component-specific time was reported, and the docs say not to fall back to the provider-wide value unless the provider is known to check only that component. On the provider side, <code>security-state-provider</code> 1.1.0-alpha01 adds <code>getLastCheckTimeMillis(component)</code> and <code>setLastCheckTimeMillis(component, timestampMillis)</code> to <code>UpdateInfoManager</code>.</p>
+<pre><code class="language-kotlin">val results = state.queryAllAvailableUpdates()
+results.forEach { r -&gt;
+    val checkedAt = r.getLastCheckTimeMillis(SecurityPatchState.COMPONENT_SYSTEM)
+    if (checkedAt == 0L) {
+        // unknown for SYSTEM: do not show "last checked" based on r.lastCheckTimeMillis
+    } else {
+        showLastChecked(r.providerPackageName, checkedAt)
+    }
+}</code></pre>
+
+      <h2>6. Migration notes from earlier alphas</h2>
+      <ul>
+        <li><code>DEFAULT_VULNERABILITY_REPORTS_URL</code> and <code>getVulnerabilityReportUrl</code> are deprecated (1.1.0-beta03) in favor of <code>createVulnerabilityReportUrl</code>, which defaults to the OSV endpoint (android-api.osv.dev). The old URL is documented as one that will stop working.</li>
+        <li><code>UpdateInfo</code> moved from <code>security-state-provider</code> into <code>security-state</code>, and exposes a typed <code>SecurityPatchLevel</code> instead of a raw string.</li>
+        <li>Client discovery only trusts providers holding <code>android.permission.READ_PRIVILEGED_PHONE_STATE</code>, so a preloaded unprivileged app cannot spoof an update provider.</li>
+        <li>The <code>security-state-provider</code> 1.0.0 stable (Sep 9, 2026) is aimed at OEM and OTA clients publishing update metadata through <code>UpdateInfoService</code>, not at regular apps.</li>
+      </ul>
+
+      <h2>Should you adopt it?</h2>
+      <ol>
+        <li><strong>Apps that parse SECURITY_PATCH today:</strong> move to 1.1.0 stable. Component-aware levels and RBUS-aware CVE checks are hard to get right by hand.</li>
+        <li><strong>Pending update prompts:</strong> use <code>fetchAvailableSecurityPatchLevel</code> with a short timeout, and treat failures as unknown rather than blocking the user.</li>
+        <li><strong>1.2.0-alpha01:</strong> experiment only if you display last-checked times; stay on stable otherwise.</li>
+      </ol>
+
+      <div class="callout-green"><p>Patch state is a signal, not a verdict. Show a gentle prompt before you block a user, and keep the hard decisions on your server.</p></div>
+
+      <p>Sources: AndroidX Security release notes and SecurityPatchState / UpdateCheckResult API reference (developer.android.com), retrieved Dec 7, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('security-state-1-1-0-patch-level-cves-update-check');
+  </script>
+</body>
+</html>
