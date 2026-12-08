@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vertical Text 1.0.0-rc01: VerticalText in Compose, Ruby and Emphasis Spans, and the Layout Edge Cases rc01 Fixed — bytevikas</title>
+  <meta name="description" content="androidx.text:text-vertical 1.0.0-rc01 (Dec 2, 2026): the VerticalText composable, VerticalTextStyle, RubySpan and EmphasisSpan, the minColumns/maxColumns/TextOverflow fixes, the VerticalTextLayout empty-range crash fix, and the SDK 37 / Kotlin 2.2 / AGP 9.1 requirements from beta02." />
+  <link rel="canonical" href="https://bytevikas.com/blog/text-vertical-1-0-0-rc01-compose-verticaltext-ruby.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Vertical Text 1.0.0-rc01: VerticalText in Compose, Ruby and Emphasis Spans, and the Layout Edge Cases rc01 Fixed — bytevikas" />
+  <meta property="og:description" content="androidx.text:text-vertical 1.0.0-rc01 (Dec 2, 2026): the VerticalText composable, VerticalTextStyle, RubySpan and EmphasisSpan, the minColumns/maxColumns/TextOverflow fixes, the VerticalTextLayout empty-range crash fix, and the SDK 37 / Kotlin 2.2 / AGP 9.1 requirements from beta02." />
+  <meta property="og:url" content="https://bytevikas.com/blog/text-vertical-1-0-0-rc01-compose-verticaltext-ruby.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Vertical Text 1.0.0-rc01: VerticalText in Compose, Ruby and Emphasis Spans, and the Layout Edge Cases rc01 Fixed — bytevikas" />
+  <meta name="twitter:description" content="androidx.text:text-vertical 1.0.0-rc01 (Dec 2, 2026): the VerticalText composable, VerticalTextStyle, RubySpan and EmphasisSpan, the minColumns/maxColumns/TextOverflow fixes, the VerticalTextLayout empty-range crash fix, and the SDK 37 / Kotlin 2.2 / AGP 9.1 requirements from beta02." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#ffa69e;--accent-dim:rgba(255,166,158,.1);--accent-border:rgba(255,166,158,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(255,166,158,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.typography{color:#ffa69e;}
+
+    .callout{
+      background:rgba(255,166,158,.06);border:1px solid rgba(255,166,158,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(255,166,158,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat typography">Typography</span>
+      <span class="post-date">Dec 8, 2026</span>
+      <span class="read-time">6 min read</span>
+    </div>
+
+    <h1>Vertical Text 1.0.0-rc01: VerticalText in Compose, Ruby and Emphasis Spans, and the Layout Edge Cases rc01 Fixed</h1>
+
+    <div class="post-body">
+      <p>Vertical writing is standard for Japanese books, manga and subtitles, and Android has historically made it painful. <code>androidx.text:text-vertical</code> is the Jetpack answer, built on the <code>Paint.VERTICAL_TEXT_FLAG</code> flag added in Android 16. <strong>1.0.0-rc01</strong> shipped on Dec 2, 2026 with only bug fixes, which means the API surface is now final. Everything below comes from the official AndroidX release notes, retrieved Dec 8, 2026.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.0.0-rc01</div><div class="announce-lbl">text-vertical and text-vertical-compose, Dec 2, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">API 24</div><div class="announce-lbl">backward compatibility tested (beta02)</div></div>
+        <div class="announce-card"><div class="announce-num">SDK 37</div><div class="announce-lbl">compileSdk required since beta02</div></div>
+      </div>
+
+      <h2>1. What the library is</h2>
+      <p>The first alpha (Aug 27, 2025) introduced <code>VerticalTextLayout</code>, which lays out vertical text with proper line breaks, mixed orientation (horizontal Latin characters inside a vertical line) and ruby text, plus <code>FontShearSpan</code> for an italic-like style and <code>EmphasisRun</code> for emphasis marks. Later alphas added:</p>
+      <ul>
+        <li><code>VerticalTextLayout#isVerticalTextLayoutSupported()</code> and a graceful fallback below API 36 (alpha02).</li>
+        <li>Horizontal layout of <code>RubySpan</code> and <code>EmphasisSpan</code>, which now inherit <code>ReplacementSpan</code> (alpha03), so you can use the same spans in ordinary horizontal text.</li>
+        <li>The <code>text-vertical-compose</code> artifact (alpha05) and the <code>VerticalText</code> composable, <code>VerticalTextStyle</code>, and a <code>buildVerticalText</code> DSL with <code>VerticalTextScope</code> (alpha06, described as the final planned alpha).</li>
+      </ul>
+
+      <h2>2. Setup</h2>
+      <p>Both artifacts are at the same version. Per the beta02 notes, the libraries target Kotlin 2.2 and compile against SDK 37, so consuming apps must compile against SDK 37 and use AGP 9.1.0 or later.</p>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.text:text-vertical:1.0.0-rc01")
+    implementation("androidx.text:text-vertical-compose:1.0.0-rc01")
+}</code></pre>
+      <div class="callout"><p><strong>Minimum SDK.</strong> The release notes say compatibility was tested down to <strong>API 24</strong>, and that on API levels below 36 the layout uses a fallback (a backport). Always gate on <code>isVerticalTextLayoutSupported()</code> if you need to know which path you are on, and test your fonts on an old device.</p></div>
+
+      <h2>3. Using VerticalText in Compose</h2>
+      <p>The notes confirm the composable accepts <code>minColumns</code>, <code>maxColumns</code> and a <code>TextOverflow</code>, and that styling goes through <code>VerticalTextStyle</code> (which has a <code>background</code>). I am showing a minimal sketch; check the KDoc for the exact parameter list in rc01 before copying it.</p>
+<pre><code class="language-kotlin">@Composable
+fun SubtitleCue(text: AnnotatedString) {
+    VerticalText(
+        text = text,
+        minColumns = 1,
+        maxColumns = 3,
+        overflow = TextOverflow.Ellipsis,
+    )
+}</code></pre>
+      <p>beta03 states that <code>VerticalText</code> applies <code>AnnotatedString</code> span styles and preserves spans and annotations in semantics, so accessibility services still see the text. The sample app gained a "Subtitle Cue" tab demonstrating wrapped height, <code>toVerticalTextStyle()</code>, <code>RubySpan</code>, <code>EmphasisSpan</code>, tate-chu-yoko (horizontal digits packed into one vertical cell), <code>FontShearSpan</code>, <code>UnderlineSpan</code> and <code>StrikethroughSpan</code>.</p>
+
+      <h2>4. Ruby and emphasis marks</h2>
+      <p>Ruby (furigana) and emphasis dots (boten) are the reason most apps want this library. Position is controlled with <code>AnnotationPosition</code>: for emphasis, <code>Before</code> puts the mark above horizontal text and to the right of vertical text, and <code>After</code> puts it on the opposite side. For ruby, <code>After</code> renders the ruby text below horizontal base text and to the left of vertical base text. beta02 fixed <code>RubySpan.position</code> being ignored in both layouts and <code>EmphasisSpan.position</code> not moving the mark, so if you saw ruby stuck on one side in alpha or beta01 builds, that is why.</p>
+      <p>Other styling fixes worth knowing: <code>CharacterStyle</code> spans covering a whole <code>RubySpan</code> range now also apply to the ruby text, and <code>RubySpan.textScale</code> scales font sizes those spans set (beta03); and backgrounds that rendered as outlines after a span set <code>Paint.Style.STROKE</code> were fixed.</p>
+
+      <h2>5. What rc01 actually fixed</h2>
+      <p>rc01 is two bug fixes, both about degenerate input, and both are the kind that bite in production with dynamic text:</p>
+      <ul>
+        <li><strong><code>VerticalText</code> column limits.</strong> Empty text now reserves <code>minColumns</code> width, columns past <code>maxColumns</code> no longer draw or add height, and every <code>TextOverflow</code> except <code>Visible</code> clips. It now throws <code>IllegalArgumentException</code> if <code>minColumns</code> or <code>maxColumns</code> is negative, or <code>minColumns</code> is greater than <code>maxColumns</code>.</li>
+        <li><strong><code>VerticalTextLayout</code> crash.</strong> It used to throw <code>IllegalArgumentException</code> when <code>start == end</code> (including empty text), or when a ruby or tate-chu-yoko run taller than the height constraint ended the text or a paragraph. It now returns a layout with zero lines and zero width for an empty range, and throws for a negative <code>start</code>.</li>
+      </ul>
+      <p>The practical consequence: the new validation throws earlier and more loudly. If the column counts come from remote config or user settings, clamp them.</p>
+<pre><code class="language-kotlin">fun safeColumns(min: Int, max: Int): Pair&lt;Int, Int&gt; {
+    val lo = min.coerceAtLeast(0)
+    val hi = max.coerceAtLeast(lo)
+    return lo to hi
+}</code></pre>
+
+      <h2>6. Upgrade checklist</h2>
+      <ol>
+        <li><strong>Toolchain:</strong> Kotlin 2.2, compileSdk 37, AGP 9.1.0+ (beta02 requirement).</li>
+        <li><strong>From beta01 or earlier:</strong> <code>VerticalTextScope</code> became a concrete class instead of an interface in beta01, so any code that implemented or mocked it needs to change.</li>
+        <li><strong>From alpha04 or earlier:</strong> alpha04 reshaped the API: <code>TextOrientation</code> became an enum class, <code>AnnotationPosition</code> a sealed class, <code>RubySpan.Builder</code> was removed, and <code>Parcelable</code> was dropped from <code>RubySpan</code> and <code>EmphasisSpan</code>.</li>
+        <li><strong>Device matrix:</strong> test API 24-35 (fallback path) separately from API 36+ (platform flag), with a real Japanese font such as Noto Sans JP.</li>
+      </ol>
+
+      <div class="callout-green"><p>An rc means the API is final. If your product ships Japanese content, or any vertical script, this is the point to drop hand-rolled canvas code and start migrating.</p></div>
+
+      <p>Sources: AndroidX text-vertical release notes (developer.android.com), retrieved Dec 8, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('text-vertical-1-0-0-rc01-compose-verticaltext-ruby');
+  </script>
+</body>
+</html>

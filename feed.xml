@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 07 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Vertical Text 1.0.0-rc01: VerticalText in Compose, Ruby and Emphasis Spans, and the Layout Edge Cases rc01 Fixed</title>
+      <link>https://bytevikas.com/blog/text-vertical-1-0-0-rc01-compose-verticaltext-ruby.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/text-vertical-1-0-0-rc01-compose-verticaltext-ruby.html</guid>
+      <pubDate>Tue, 08 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Typography</category>
+      <description>androidx.text:text-vertical 1.0.0-rc01 (Dec 2, 2026): the VerticalText composable, VerticalTextStyle, RubySpan and EmphasisSpan, the minColumns/maxColumns/TextOverflow fixes, the VerticalTextLayout empty-range crash fix, and the SDK 37 / Kotlin 2.2 / AGP 9.1 requirements from beta02.</description>
+    </item>
     <item>
       <title>Security State 1.1.0: Check Patch Level, CVEs and Pending Updates from Your App</title>
       <link>https://bytevikas.com/blog/security-state-1-1-0-patch-level-cves-update-check.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Mon, 09 Nov 2026 08:00:00 +0530</pubDate>
       <category>Biometric</category>
       <description>AndroidX Biometric 1.4.0-beta01 (Nov 4, 2026): registerForAuthenticationResult(), the biometric-compose launcher, up to four custom fallback options on Android 36.1, KeyAgreement CryptoObject, minSdk 23.</description>
-    </item>
-    <item>
-      <title>Compose at Android Dev Summit 2026: The Performance Skill as a Code-Review Checklist</title>
-      <link>https://bytevikas.com/blog/compose-dev-summit-2026-performance-skill-adaptive-checklist.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/compose-dev-summit-2026-performance-skill-adaptive-checklist.html</guid>
-      <pubDate>Sun, 08 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Compose</category>
-      <description>Dev Summit Compose round-up: Compose 1.13 Grid and FlexBox, rewritten BasicTextField, AppState and Navigation 3 deep links, plus the new Compose performance Android skill turned into a seven-category code-review checklist with Kotlin examples.</description>
     </item>
   </channel>
 </rss>
