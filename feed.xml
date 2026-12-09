@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 08 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Credentials AgeSignals 1.0.0-alpha01: AgeSignalManager, AgeSignalProvider and the Age Range Response</title>
+      <link>https://bytevikas.com/blog/credentials-agesignals-1-0-0-alpha01-age-signal-manager-provider.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/credentials-agesignals-1-0-0-alpha01-age-signal-manager-provider.html</guid>
+      <pubDate>Wed, 09 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Age Signals</category>
+      <description>androidx.credentials.agesignals 1.0.0-alpha01 (Dec 2, 2026): the new AgeSignalManager entry point, GetAgeRangeRequest and GetAgeRangeResponse with lower/upper bounds and assurance tiers A and B, and the AgeSignalProvider interface that providers implement and register through a manifest service.</description>
+    </item>
     <item>
       <title>Vertical Text 1.0.0-rc01: VerticalText in Compose, Ruby and Emphasis Spans, and the Layout Edge Cases rc01 Fixed</title>
       <link>https://bytevikas.com/blog/text-vertical-1-0-0-rc01-compose-verticaltext-ruby.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Tue, 10 Nov 2026 08:00:00 +0530</pubDate>
       <category>WebView</category>
       <description>AndroidX Web 1.0.0-alpha01 (Nov 4, 2026): WebContent holds web engine session state that outlives Activities, plus WebContentView and DetachedWebContentView. WebKit 1.19.0-alpha01 adds NavigationState/PageState, captureState and an Executor startUpWebView overload.</description>
-    </item>
-    <item>
-      <title>Biometric 1.4.0-beta01: The Activity-Result API, Compose Launcher and Multiple Fallbacks</title>
-      <link>https://bytevikas.com/blog/biometric-1-4-0-beta01-compose-launcher-multiple-fallbacks.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/biometric-1-4-0-beta01-compose-launcher-multiple-fallbacks.html</guid>
-      <pubDate>Mon, 09 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Biometric</category>
-      <description>AndroidX Biometric 1.4.0-beta01 (Nov 4, 2026): registerForAuthenticationResult(), the biometric-compose launcher, up to four custom fallback options on Android 36.1, KeyAgreement CryptoObject, minSdk 23.</description>
     </item>
   </channel>
 </rss>
