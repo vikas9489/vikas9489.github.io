@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Core-Telecom 1.1.0: Phased ConnectionService Rollout, Stable Call Extensions and What 1.2.0-alpha01 Adds — bytevikas</title>
+  <meta name="description" content="androidx.core:core-telecom 1.1.0 stable (Nov 4, 2026) and 1.2.0-alpha01 (Dec 2, 2026): the backwardsCompatSdkLevel rollout switch, stable call extensions, LocalCallSilenceExtension remote mute control, callTypeFlow and requestCallType, isLogExcluded, premium network opt-out, and the new contactUri and isGroupCall attributes." />
+  <link rel="canonical" href="https://bytevikas.com/blog/core-telecom-1-1-0-stable-rollout-control-call-extensions.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Core-Telecom 1.1.0: Phased ConnectionService Rollout, Stable Call Extensions and What 1.2.0-alpha01 Adds — bytevikas" />
+  <meta property="og:description" content="androidx.core:core-telecom 1.1.0 stable (Nov 4, 2026) and 1.2.0-alpha01 (Dec 2, 2026): the backwardsCompatSdkLevel rollout switch, stable call extensions, LocalCallSilenceExtension remote mute control, callTypeFlow and requestCallType, isLogExcluded, premium network opt-out, and the new contactUri and isGroupCall attributes." />
+  <meta property="og:url" content="https://bytevikas.com/blog/core-telecom-1-1-0-stable-rollout-control-call-extensions.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Core-Telecom 1.1.0: Phased ConnectionService Rollout, Stable Call Extensions and What 1.2.0-alpha01 Adds — bytevikas" />
+  <meta name="twitter:description" content="androidx.core:core-telecom 1.1.0 stable (Nov 4, 2026) and 1.2.0-alpha01 (Dec 2, 2026): the backwardsCompatSdkLevel rollout switch, stable call extensions, LocalCallSilenceExtension remote mute control, callTypeFlow and requestCallType, isLogExcluded, premium network opt-out, and the new contactUri and isGroupCall attributes." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#fdffb6;--accent-dim:rgba(253,255,182,.1);--accent-border:rgba(253,255,182,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(253,255,182,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.telecom{color:#fdffb6;}
+
+    .callout{
+      background:rgba(253,255,182,.06);border:1px solid rgba(253,255,182,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(253,255,182,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat telecom">Telecom</span>
+      <span class="post-date">Dec 10, 2026</span>
+      <span class="read-time">6 min read</span>
+    </div>
+
+    <h1>Core-Telecom 1.1.0: Phased ConnectionService Rollout, Stable Call Extensions and What 1.2.0-alpha01 Adds</h1>
+
+    <div class="post-body">
+      <p>If your app makes VoIP calls, you have probably put off moving to <code>core-telecom</code> because the platform underneath changed twice: the old <code>ConnectionService</code> path and the newer transactional <code>TelecomManager#addCall</code> path. <strong>core-telecom 1.1.0</strong> went stable on Nov 4, 2026, and the release notes are mostly about making that migration something you can roll out gradually. <strong>1.2.0-alpha01</strong> followed on Dec 2, 2026 with a small API addition and three fixes.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.1.0</div><div class="announce-lbl">stable, Nov 4, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">SDK 33</div><div class="announce-lbl">default upper bound for the ConnectionService path</div></div>
+        <div class="announce-card"><div class="announce-num">1.2.0-alpha01</div><div class="announce-lbl">Dec 2, 2026</div></div>
+      </div>
+
+      <h2>1. Rollout control: backwardsCompatSdkLevel</h2>
+      <p>core-telecom hides two framework implementations behind one API: <code>ConnectionService</code>, and the transactional <code>TelecomManager#addCall</code> APIs used by default on SDK 34+. In 1.1.0, <code>CallsManager#registerAppWithTelecom(int, int)</code> takes an optional <code>backwardsCompatSdkLevel</code>. It is the upper SDK bound, inclusive, that uses the <code>ConnectionService</code>-backed implementation. It defaults to 33, so modern APIs are used on SDK 34 and above, but you can set it higher to force the legacy path on a range of devices.</p>
+      <p>The release notes frame this as a low-risk path for apps migrating from a direct <code>ConnectionService</code> integration. Adopt core-telecom once with the familiar backing across your target range, then ramp up to transactional APIs at your own pace without touching call-management code.</p>
+<pre><code class="language-kotlin">class CallsRegistrar(private val context: Context) {
+    private val callsManager = CallsManager(context)
+
+    // sdkCutoff would come from remote config so you can ramp it per release
+    fun register(sdkCutoff: Int) {
+        callsManager.registerAppWithTelecom(
+            CallsManager.CAPABILITY_SUPPORTS_VIDEO_CALLING,
+            sdkCutoff,
+        )
+    }
+}</code></pre>
+      <p>This is a sketch. The two-argument shape comes from the release notes; check the exact parameter order and capability constants in the reference before you use it. The idea is to drive the cutoff from remote config: start at the legacy default of 33 behaviour you already trust, raise or lower it per cohort, and watch call-setup failures and crash-free rate between steps.</p>
+
+      <h2>2. Call extensions are stable</h2>
+      <p>The <code>@ExperimentalAppActions</code> opt-in is gone from <code>CallsManager#addCallWithExtensions</code>, <code>InCallServiceCompat#connectExtensions</code>, <code>LocalCallSilenceExtension</code>, <code>ParticipantExtension</code> and <code>MeetingSummaryRemote</code>. These are the APIs for syncing call state to remote surfaces, with Android Auto and Wear OS named as examples.</p>
+      <p>1.1.0 also extends <code>LocalCallSilenceExtension</code> with <code>updateCanUserUpdateSilence(Boolean)</code> and an optional <code>onCanUserUpdateSilence</code> callback. Use it to switch mute controls on or off on remote surfaces. The notes give three situations: the user joins as a passive viewer, a moderator muted them, or they are in Companion Mode.</p>
+
+      <h2>3. Observe and change the call type mid-call</h2>
+      <p>Two additions on <code>CallControlScope</code>: <code>callTypeFlow()</code> to observe live audio/video transitions and <code>requestCallType(int)</code> to upgrade or downgrade during the session. That replaces ad-hoc tracking of "is this video now" in your own state.</p>
+<pre><code class="language-kotlin">suspend fun CallControlScope.followCallType(onType: (Int) -&gt; Unit) {
+    callTypeFlow().collect { type -&gt; onType(type) }
+}</code></pre>
+
+      <h2>4. Smaller API changes</h2>
+      <ul>
+        <li><strong>Call log exclusion:</strong> <code>CallAttributesCompat.isLogExcluded</code> lets an app that has opted into system call logging skip specific calls. It applies on Android 16 QPR (<code>Build.VERSION_CODES_FULL.BAKLAVA_1</code>) and higher. VoIP calls are not logged by default; opting in requires an intent handler for <code>android.telecom.action.CALL_BACK</code>.</li>
+        <li><strong>Premium network slicing:</strong> pass <code>CallsManager.CAPABILITY_OPT_OUT_OF_PREMIUM_NETWORK</code> to <code>registerAppWithTelecom</code> to stop the platform requesting premium network slices automatically for voice and video calls.</li>
+        <li><strong>DisconnectCause.ERROR:</strong> usable from SDK 38, with the Jetpack layer remapping it to <code>DisconnectCause.LOCAL</code> on older versions, so you do not need version checks.</li>
+      </ul>
+
+      <div class="callout"><p><strong>Watch the new call gatekeeper.</strong> 1.1.0 rejects overlapping or un-debounced <code>addCall</code> and <code>addCallWithExtensions</code> requests with <code>CallException(ERROR_CALL_NOT_PERMITTED_AT_PRESENT_TIME)</code>. The point is to avoid 5-second timeouts and serial-queue deadlocks in the platform <code>TransactionManager</code>; multi-call and call-waiting still work. If your code can fire two <code>addCall</code> requests in quick succession, for example a double-tap on an incoming-call UI, handle that exception.</p></div>
+
+      <h2>5. Audio routing and reliability fixes</h2>
+      <p>Most of 1.1.0 is hardening, and these are the ones that map to user-visible bugs:</p>
+      <ul>
+        <li>Call setup no longer waits on starting-endpoint resolution and Bluetooth stabilization, removing a delay of up to 2 seconds before entering <code>CallControlScope</code>.</li>
+        <li>On SDK 34 to 36, incoming audio-only calls could be misread as video and routed to the speakerphone instead of the earpiece. Fixed, with a Jetpack fallback for the missing video-state callback on SDK 34.</li>
+        <li>Starting a video call with a wired or USB-C headset (<code>TYPE_WIRED_HEADSET</code>) or a connecting Bluetooth headset no longer switches audio to the speaker prematurely.</li>
+        <li>A user's pre-call <code>preferredStartingCallEndpoint</code> and an early manual switch to speakerphone are no longer overridden by platform defaults.</li>
+        <li>Redundant <code>CallAudioState</code> and <code>CallEndpoint</code> updates in the legacy path are filtered, to prevent main-thread congestion and potential ANRs.</li>
+        <li>Without <code>BLUETOOTH_CONNECT</code>, a fallback heuristic identifies paired wearables for routing, and A2DP-only media devices are removed from <code>getAvailableStartingCallEndpoints()</code>.</li>
+      </ul>
+
+      <h2>6. What 1.2.0-alpha01 adds</h2>
+      <ul>
+        <li><code>CallAttributesCompat.contactUri</code> and <code>CallAttributesCompat.isGroupCall</code>: a Contacts Provider or VoIP contact directory URI for the call, and a flag marking a group call.</li>
+        <li>On legacy (non-transactional) calls, <code>availableEndpoints</code> could stay empty when Telecom delays or withholds <code>onCallAudioStateChanged</code>. Fixed.</li>
+        <li><code>DisconnectCause.UNKNOWN</code> is normalized to <code>LOCAL</code>, and platform call aborts are reported as <code>CANCELED</code> in <code>onDisconnect</code>, so causes are consistent across API levels.</li>
+        <li>Video calls on a Bluetooth headset no longer switch to speakerphone during transient audio route updates.</li>
+      </ul>
+
+      <h2>7. Adoption checklist</h2>
+      <ol>
+        <li><strong>Move to 1.1.0 stable</strong> if you are on a 1.1.0 prerelease or on 1.0.x with audio-routing bugs.</li>
+        <li><strong>Keep the legacy cutoff first.</strong> Migrate from a direct <code>ConnectionService</code> integration with the backing you already trust, then lower the cutoff in steps.</li>
+        <li><strong>Debounce call starts</strong> and catch <code>CallException</code> from <code>addCall</code>.</li>
+        <li><strong>Leave 1.2.0-alpha01 for a test branch.</strong> The attribute additions are small, but alpha APIs can still change.</li>
+      </ol>
+
+      <div class="callout-green"><p>The useful idea in 1.1.0 is not a single API but the rollout lever: a version-gated switch lets you treat the Telecom migration like any other risky production change instead of a one-shot cutover.</p></div>
+
+      <p>Sources: AndroidX Core release notes (core-telecom 1.1.0 and 1.2.0-alpha01 sections) and the AndroidX release index on developer.android.com, retrieved Dec 10, 2026. Code samples are sketches based on the documented API names; verify signatures against the reference.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('core-telecom-1-1-0-stable-rollout-control-call-extensions');
+  </script>
+</body>
+</html>
