@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Android 18 Beta 1: Soft Memory Limits, Universal Lock-Free MessageQueue and Sealed Class Enforcement — bytevikas</title>
+  <meta name="description" content="Android 18 Beta 1 (Dec 4, 2026): per-process soft memory limits for background services, time-based GC by default, lock-free MessageQueue for all apps, ART sealed class verification, value-based class synchronization errors, implicit URI grant removal for API 38, and Photo Picker updates." />
+  <link rel="canonical" href="https://bytevikas.com/blog/android-18-beta-1-soft-memory-limits-lock-free-messagequeue.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Android 18 Beta 1: Soft Memory Limits, Universal Lock-Free MessageQueue and Sealed Class Enforcement — bytevikas" />
+  <meta property="og:description" content="Android 18 Beta 1 (Dec 4, 2026): per-process soft memory limits for background services, time-based GC by default, lock-free MessageQueue for all apps, ART sealed class verification, value-based class synchronization errors, implicit URI grant removal for API 38, and Photo Picker updates." />
+  <meta property="og:url" content="https://bytevikas.com/blog/android-18-beta-1-soft-memory-limits-lock-free-messagequeue.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Android 18 Beta 1: Soft Memory Limits, Universal Lock-Free MessageQueue and Sealed Class Enforcement — bytevikas" />
+  <meta name="twitter:description" content="Android 18 Beta 1 (Dec 4, 2026): per-process soft memory limits for background services, time-based GC by default, lock-free MessageQueue for all apps, ART sealed class verification, value-based class synchronization errors, implicit URI grant removal for API 38, and Photo Picker updates." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#ffc8dd;--accent-dim:rgba(255,200,221,.1);--accent-border:rgba(255,200,221,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(255,200,221,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.android18{color:#ffc8dd;}
+
+    .callout{
+      background:rgba(255,200,221,.06);border:1px solid rgba(255,200,221,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(255,200,221,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat android18">Android 18</span>
+      <span class="post-date">Dec 11, 2026</span>
+      <span class="read-time">7 min read</span>
+    </div>
+
+    <h1>Android 18 Beta 1: Soft Memory Limits, Universal Lock-Free MessageQueue and Sealed Class Enforcement</h1>
+
+    <div class="post-body">
+      <p>Android 18 Beta 1 landed on Dec 4, 2026 and it is a runtime-and-memory release more than a feature release. Three things can bite apps that never touched a new API: a <strong>lock-free <code>MessageQueue</code> for every app</strong>, <strong>ART now enforcing <code>sealed</code> class rules</strong>, and a <strong>pending change to implicit URI grants</strong> for apps that target API 38. Add per-process soft memory limits for background services and you have a short list worth testing this month.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">API 38</div><div class="announce-lbl">Android 18, annual major SDK with planned breaking changes</div></div>
+        <div class="announce-card"><div class="announce-num">Biweekly</div><div class="announce-lbl">Beta drops, running alongside Android 17 QPR3 Beta</div></div>
+        <div class="announce-card"><div class="announce-num">February</div><div class="announce-lbl">targeted Platform Stability milestone</div></div>
+      </div>
+
+      <h2>1. The release cycle</h2>
+      <p>Beta 1 starts a biweekly OTA cadence on supported Pixels and 64-bit emulator images. Android 18 is the annual major SDK release, so it carries the planned app-breaking behavior changes and is the only release that updates the NDK. Google targets Platform Stability for February, with final SDK/NDK APIs and largely final app-facing behavior. The post says the Q2 quarterly release is the only one that introduces planned app-breaking behavior changes. Build tooling: Android Studio Stingray preview.</p>
+
+      <h2>2. Soft memory limits for background services</h2>
+      <p>If your foreground service runs in the same process as your UI, the whole process stays pinned at elevated priority, along with stopped <code>Activity</code> hierarchies, decoded bitmaps and graphics buffers. Android 18 rolls out <strong>per-process soft memory limits</strong> that apply when a process runs a service with no visible UI, scaled by service role and device RAM.</p>
+      <ul>
+        <li><strong>Crossing a soft limit does not kill your app.</strong> The kernel evicts cold file-backed pages and compresses idle private heap pages into zRAM. Work only slows down if the service's own active working set exceeds the limit, because evicted pages must fault back in.</li>
+        <li><strong>Covered:</strong> most foreground service types (<code>dataSync</code>, <code>mediaPlayback</code>, <code>location</code>, <code>connectedDevice</code>, <code>specialUse</code>) and persistent bound services such as <code>NotificationListenerService</code>. With several roles in one process, the most generous limit applies.</li>
+        <li><strong>Exempt:</strong> processes with visible UI (including split-screen and PiP) and the real-time <code>camera</code>, <code>microphone</code> and <code>phoneCall</code> service types.</li>
+        <li><strong>Coming in later Betas:</strong> app-scoped <code>TRIM_MEMORY_RUNNING_LOW</code> and <code>TRIM_MEMORY_RUNNING_CRITICAL</code> in <code>onTrimMemory()</code>, per-process broadcast timeout budgets and staggered non-urgent <code>BOOT_COMPLETED</code>.</li>
+      </ul>
+      <p>You can inspect and test this today with ADB:</p>
+<pre><code class="language-bash"># System thresholds and active limit stats
+adb shell am memory-limiter status
+
+# Live usage and the active budget source
+adb shell dumpsys meminfo &lt;package-name&gt;
+
+# Force a limit deterministically, then clear it
+adb shell am memory-limiter manual -p &lt;pid&gt; 256MB
+adb shell am memory-limiter manual -p &lt;pid&gt; none</code></pre>
+      <div class="callout"><p><strong>Careful with manual overrides.</strong> They set both the soft and the hard limit. Going below your service's active working set can terminate the process instead of just reclaiming memory. Also, the rollout is gradual: if <code>dumpsys meminfo</code> shows no Memory Budget section yet, the soft limits have not reached your device.</p></div>
+      <p>The practical advice: release hidden UI caches in <code>Activity.onStop()</code> (because <code>TRIM_MEMORY_UI_HIDDEN</code> is not dispatched while a foreground or bound service keeps the process alive), call <code>stopSelf()</code> when work finishes, move big downloads to WorkManager or user-initiated data transfer jobs, and consider a separate <code>android:process=":bg"</code> for UI-free sync or messaging services.</p>
+<pre><code class="language-kotlin">class SyncService : Service() {
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level &gt;= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            thumbnailCache.evictAll()
+        }
+    }
+    override fun onBind(intent: Intent?): IBinder? = null
+}</code></pre>
+      <p>The post also points at the Android 17 QPR2 App Memory Budgets, which you can use now: <code>MemoryBudgetManager</code> exposes <code>packageCurrentUsageBytes</code> and <code>packageBudgetBytes</code>, lets you set a dynamic <code>setProcessBudgetBytes()</code> and register a process-over-budget listener on a background <code>Looper</code> to prune caches before the system acts. Google ties this work to its February 2027 Android Vitals thresholds for memory usage, background bitmap memory and DEX code optimization.</p>
+
+      <h2>3. Time-based GC is on by default</h2>
+      <p>ART's time-based garbage collection triggering, first shipped on Pixels in Android 17, is now the default on Android 18. Instead of static allocation watermarks, the collector adapts to allocation rate and time since the last collection, and reclaims unused heap once an app goes idle. Google lists fewer low-memory kills, fewer cold starts on constrained phones, less <code>kswapd</code> CPU and neutral battery impact in Pixel Beta testing. No code changes are needed, but two habits change:</p>
+      <ul>
+        <li><strong>Stop calling <code>System.gc()</code> when idle.</strong> The concurrent collector does it at lower cost.</li>
+        <li><strong>Do not use <code>Runtime.totalMemory()</code> to predict GC timing.</strong> It now reports the heap growth limit, and the <code>Heap Size</code> in <code>dumpsys meminfo</code> looks larger. Use <code>totalMemory() - freeMemory()</code> or Heap Alloc for the live footprint.</li>
+      </ul>
+
+      <h2>4. Lock-free MessageQueue for every app</h2>
+      <p>In Android 17 the lock-free <code>MessageQueue</code> applied only to apps targeting API 37+. In Beta 1 the monitor-locked implementation is removed and the queue is lock-free <strong>regardless of <code>targetSdkVersion</code></strong>. Google's earlier Android 17 beta traces reported 15% less main-thread time in lock contention, 4% fewer missed frames in apps and a 9.1% lower 95th-percentile time to first frame.</p>
+      <p>The catch: code that reflects into private <code>MessageQueue</code> fields such as <code>mMessages</code> now gets <code>null</code>. That includes some home-grown main-thread watchdogs, frame monitors and older test tooling. The migration path is public <code>Looper</code> logging or ProfilingManager, plus current Espresso and Robolectric releases.</p>
+
+      <h2>5. ART enforces sealed classes</h2>
+      <p>Compilers already validated <code>sealed</code> hierarchies and wrote permitted-subclass metadata into DEX (minSdk 34+), but ART did not enforce it at runtime. Now it does, and a class that fails verification throws a <code>VerifyError</code>. ART checks that a sealed class is not also <code>final</code>, that every direct subtype is in the permitted list, that a sealed supertype and its permitted subtypes share a <code>ClassLoader</code>, and that subtypes in another package are <code>public</code>.</p>
+      <p>A normally built app is fine. You are at risk if you load DEX dynamically, use custom class loaders that split a sealed hierarchy, run bytecode instrumentation that rewrites hierarchies, or generate subclasses of sealed types at runtime, for example mocking a sealed interface with Mockito in instrumented tests.</p>
+      <h3>Synchronizing on value-based classes</h3>
+      <p>For apps running on and targeting Android 18, <code>synchronized</code> on a value-based class such as <code>Integer</code> or <code>Boolean</code> is rejected with a message like <code>java.lang.Integer is not an identity class</code>. You can find offenders by running <code>dex2oat</code> on the release APK and watching logcat for <code>monitor-enter on value-class</code> warnings. Test the obfuscated build you actually ship.</p>
+<pre><code class="language-kotlin">// before
+private val lock: Int = 1
+// synchronized(lock) { ... }   // boxes a value-based Integer
+
+// after
+private val lock = Any()
+fun update() = synchronized(lock) { /* ... */ }</code></pre>
+
+      <h2>6. Privacy: implicit URI grants go away</h2>
+      <p>Today, an <code>ACTION_SEND</code> or <code>ACTION_SEND_MULTIPLE</code> intent with content URIs in <code>EXTRA_STREAM</code> automatically grants the receiver read access, and capture intents like <code>ACTION_IMAGE_CAPTURE</code> grant read and write on <code>EXTRA_OUTPUT</code>. <strong>When the sender targets API 38, the system stops adding these grants.</strong> Beta 1 does not enforce it yet, but you can detect it now with <code>StrictMode.VmPolicy.Builder.detectImplicitUriPermissionGrant()</code> (available since Android 17) or by searching logcat for <code>Please set the grant explicitly in the app</code>.</p>
+<pre><code class="language-kotlin">val send = Intent(Intent.ACTION_SEND).apply {
+    type = "image/png"
+    putExtra(Intent.EXTRA_STREAM, uri)
+    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+}
+
+val capture = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+    putExtra(MediaStore.EXTRA_OUTPUT, outputUri)
+    addFlags(
+        Intent.FLAG_GRANT_READ_URI_PERMISSION or
+            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+    )
+}</code></pre>
+      <p>If you are on the receiving side, handle the case where the sender did not grant access. Separately, Skia now uses a Rust PNG codec in place of <code>libpng</code>, designed as a drop-in replacement with parity for NinePatch, gainmaps and HDR metadata.</p>
+
+      <h2>7. Smaller APIs worth knowing</h2>
+      <ul>
+        <li><strong>Embedded Photo Picker:</strong> <code>setAllowedNavigationTabs()</code> with <code>NAV_TAB_PHOTOS</code>, <code>NAV_TAB_COLLECTIONS</code>, <code>NAV_TAB_SEARCH</code>; <code>EmbeddedPhotoPickerSession.navigateTo()</code>; expanded-mode bar visibility setters; an inline camera tile via <code>setCameraButtonEnabled(true)</code> and <code>onCameraButtonClicked()</code>; and search status events.</li>
+        <li><strong>HEIF to JPEG:</strong> the Photo Picker preview menu gets a "Use supported format" option that converts a chosen HEIF/HEIC photo to JPEG on the fly, with no code changes. Keep handling HEIF input, since conversion is per-photo and falls back to the original on timeout.</li>
+        <li><strong><code>Os.posix_fadvise()</code></strong> and the <code>POSIX_FADV_*</code> constants are exposed to managed code, useful for large media files, databases and on-device model weights.</li>
+        <li><strong>AppSearch:</strong> <code>EmbeddingVector.QuantizedData</code> for pre-quantized embeddings, and a multi-signer <code>PackageIdentifier</code> constructor.</li>
+        <li><strong>Health Connect:</strong> <code>HealthConnectManager.ACTION_SHOW_HEALTH_PERMISSIONS</code>, optionally with <code>EXTRA_PACKAGE_NAME</code>, opens the permission settings for your app.</li>
+        <li><strong>Deprecations:</strong> <code>PackageManager.addPermission()</code>, <code>addPermissionAsync()</code> and <code>removePermission()</code> are deprecated and slated to become no-ops. Declare permissions in the manifest.</li>
+        <li><strong>Fonts and windowing:</strong> OEMs can set a default system typeface that <code>sans-serif</code> maps to, so avoid layouts tuned to Roboto glyph metrics. Rotating during desktop windowing now repositions freeform windows proportionally.</li>
+      </ul>
+
+      <h2>8. Test plan for this week</h2>
+      <ol>
+        <li><strong>Boot an Android 18 Beta 1 emulator or Pixel</strong> and run your foreground-service flows with <code>am memory-limiter manual</code> at a few sizes.</li>
+        <li><strong>Grep for reflection on <code>MessageQueue</code></strong> in your code and your SDKs, especially watchdogs and jank trackers.</li>
+        <li><strong>Run a release build through <code>dex2oat</code></strong> to catch <code>synchronized</code> on boxed types.</li>
+        <li><strong>Turn on <code>detectImplicitUriPermissionGrant()</code></strong> in debug builds and add explicit grant flags before you raise <code>targetSdk</code> to 38.</li>
+        <li><strong>Check dynamic-loading and mocking paths</strong> for sealed hierarchy splits.</li>
+      </ol>
+
+      <div class="callout-green"><p>Most of Beta 1 asks for no code changes, which is exactly why it deserves a test pass: the risks sit in reflection, class loading and process layout, not in new APIs you opt into.</p></div>
+
+      <p>Source: "The first beta of Android 18", Android Developers Blog, Dec 4, 2026 (build DP21.261120.004), retrieved Dec 11, 2026. Code samples are sketches based on the documented API names; verify signatures against the reference before use.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('android-18-beta-1-soft-memory-limits-lock-free-messagequeue');
+  </script>
+</body>
+</html>
