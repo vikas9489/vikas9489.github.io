@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remote Compose 1.0.0-alpha25: RemoteValue Rename, Sealed Scopes and Authoring Documents on the JVM — bytevikas</title>
+  <meta name="description" content="androidx.compose.remote 1.0.0-alpha21 to alpha25 (Oct 7 to Dec 2, 2026): RemoteState renamed to RemoteValue, sealed Remote* types, JVM-capable remote-creation-compose, decoupling from Compose UI types, profile capability checks, RemoteAction, themed colors, and a migration checklist." />
+  <link rel="canonical" href="https://bytevikas.com/blog/compose-remote-1-0-0-alpha25-remotevalue-rename-kmp-creation.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Remote Compose 1.0.0-alpha25: RemoteValue Rename, Sealed Scopes and Authoring Documents on the JVM — bytevikas" />
+  <meta property="og:description" content="androidx.compose.remote 1.0.0-alpha21 to alpha25 (Oct 7 to Dec 2, 2026): RemoteState renamed to RemoteValue, sealed Remote* types, JVM-capable remote-creation-compose, decoupling from Compose UI types, profile capability checks, RemoteAction, themed colors, and a migration checklist." />
+  <meta property="og:url" content="https://bytevikas.com/blog/compose-remote-1-0-0-alpha25-remotevalue-rename-kmp-creation.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Remote Compose 1.0.0-alpha25: RemoteValue Rename, Sealed Scopes and Authoring Documents on the JVM — bytevikas" />
+  <meta name="twitter:description" content="androidx.compose.remote 1.0.0-alpha21 to alpha25 (Oct 7 to Dec 2, 2026): RemoteState renamed to RemoteValue, sealed Remote* types, JVM-capable remote-creation-compose, decoupling from Compose UI types, profile capability checks, RemoteAction, themed colors, and a migration checklist." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#a0e7e5;--accent-dim:rgba(160,231,229,.1);--accent-border:rgba(160,231,229,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(160,231,229,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.remote{color:#a0e7e5;}
+
+    .callout{
+      background:rgba(160,231,229,.06);border:1px solid rgba(160,231,229,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(160,231,229,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat remote">Remote</span>
+      <span class="post-date">Dec 12, 2026</span>
+      <span class="read-time">7 min read</span>
+    </div>
+
+    <h1>Remote Compose 1.0.0-alpha25: RemoteValue Rename, Sealed Scopes and Authoring Documents on the JVM</h1>
+
+    <div class="post-body">
+      <p>Remote Compose lets you author a UI as a serialized document and render it on a remote surface, such as a widget host or a watch, without shipping new code to that surface. It is still alpha, and the last five releases (<strong>alpha21</strong> on Oct 7 through <strong>alpha25</strong> on Dec 2, 2026) are mostly API reshaping. If you are experimenting with it, this is the churn you will hit. Everything below comes from the official AndroidX release notes, retrieved Dec 12, 2026.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">alpha25</div><div class="announce-lbl">latest, Dec 2, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">RemoteValue</div><div class="announce-lbl">new name for RemoteState</div></div>
+        <div class="announce-card"><div class="announce-num">JVM</div><div class="announce-lbl">authoring without Android (alpha24)</div></div>
+      </div>
+
+      <h2>1. Setup</h2>
+      <p>The library is split into artifacts for creating a document and for playing one. Per the release notes, the creation side includes <code>remote-creation</code>, <code>remote-creation-core</code>, <code>remote-creation-android</code>, <code>remote-creation-jvm</code> and <code>remote-creation-compose</code>; the player side is <code>remote-player-core</code> and <code>remote-player-view</code>.</p>
+<pre><code class="language-kotlin">dependencies {
+    // Author documents
+    implementation("androidx.compose.remote:remote-creation-compose:1.0.0-alpha25")
+    // Render documents
+    implementation("androidx.compose.remote:remote-player-view:1.0.0-alpha25")
+}</code></pre>
+      <div class="callout"><p><strong>Alpha means alpha.</strong> There is no stable or beta release yet. Pin the exact version and expect a rename on every bump.</p></div>
+
+      <h2>2. alpha25: the rename that touches everything</h2>
+      <ul>
+        <li><code>RemoteState</code> and <code>MutableRemoteState</code> are now <strong><code>RemoteValue</code></strong> and <strong><code>MutableRemoteValue</code></strong>.</li>
+        <li><code>RemoteFloat</code>, <code>RemoteString</code> and the other <code>Remote*</code> / <code>MutableRemote*</code> value types became sealed interfaces, and <code>BaseRemoteState</code> is internal. You can no longer implement them yourself.</li>
+        <li><code>RemoteStateLayout</code> is now <code>RemoteAllStatesLayout</code>, with <code>stateCount</code> replacing <code>vararg states</code> on the <code>RemoteInt</code> overload.</li>
+        <li><code>RemoteModifier.clickable</code>, <code>RemoteSemanticsProperties.Enabled</code> and <code>isEnabled</code> (renamed from <code>enabled</code>) now take a <code>RemoteBoolean</code>, so enabled state can be driven by document state instead of a build-time constant.</li>
+        <li><code>RemoteFitBox</code> replaced its <code>horizontalAlignment</code> / <code>verticalArrangement</code> parameters with <code>contentAlignment: RemoteAlignment</code>, and <code>RemotePaddingValues</code> uses <code>startPadding</code> / <code>endPadding</code> instead of left/right.</li>
+        <li><code>LocalRemoteLayoutDirection</code> is public, and pure modifiers and value types gained <code>@Stable</code> plus structural <code>equals</code>/<code>hashCode</code>.</li>
+        <li>New <code>RemoteSerializationCodeGenerator</code> in <code>remote-generator</code> for generating wire bindings.</li>
+      </ul>
+      <p>The notes also list experimental clip-path support (<code>MODIFIER_CLIP_PATH</code>, <code>RemoteComposeWriter.addClipPathModifier</code>) but through internal or restricted APIs, so you cannot use it yet.</p>
+      <p>Bug fixes worth noting: a <code>StringIndexOutOfBoundsException</code> measuring multi-line text ending in a newline, a byte sign-extension bug in <code>RemoteBitmapDecoder</code> that corrupted color and alpha for <code>TYPE_RAW8888</code> bitmaps, and duplicate named variables, which now throw <code>IllegalStateException</code> if a qualified name repeats within one document.</p>
+
+      <h2>3. alpha24: authoring off the Android runtime</h2>
+      <p>The headline is Kotlin Multiplatform (<code>jvmAndAndroidMain</code>) support in <code>remote-creation-compose</code>. Core creation APIs are decoupled from Android and Compose UI types, so a document can be authored and tested on the JVM. Concretely, <code>RemoteImageBitmap</code> and <code>RemoteTextUnit</code> no longer wrap Compose <code>ImageBitmap</code> / <code>TextUnit</code>, and the state expressions moved to a new <code>remote-creation-expression</code> artifact (introduced in alpha22).</p>
+      <p>Other alpha24 changes:</p>
+      <ul>
+        <li>Public: <code>RemoteContentScale</code>, <code>RemoteBlendMode</code>, <code>RemoteTileMode</code>, <code>RemoteRole</code>, linear gradient shaders, and <code>RemoteFontVariation.weight/width/slant/opticalSizing/grade</code>.</li>
+        <li><code>RemoteDrawScope</code> exposes <code>drawImage</code>, <code>drawText</code>, <code>rotate</code>, <code>translate</code>, <code>scale</code>, <code>withTransform</code>, <code>clipRect</code> and <code>clipOutline</code>.</li>
+        <li><code>RemoteComponent</code> exposes <code>positionInParent</code> and <code>positionInRoot</code>.</li>
+        <li><code>RemoteTextMeasurer.measure</code> was replaced by <code>measureSingleLine</code>, <code>measureFontMetrics</code>, <code>measurePaintBounds</code> and <code>measureMonospaceWidth</code>.</li>
+        <li>Value factories became top-level functions (<code>RemoteFloat(...)</code>, <code>MutableRemoteInt(...)</code> and so on) instead of constructors and <code>Companion.invoke</code>.</li>
+        <li>Renames: <code>pendingIntentAction</code> to <code>rememberPendingIntentAction</code>, <code>valueChange</code> to <code>valueChangeAction</code>, <code>RemoteColor</code> <code>tween</code> to <code>lerp</code>.</li>
+        <li>Long press, double click and touch cancel handlers now receive coordinates adjusted for preceding padding modifiers.</li>
+      </ul>
+
+      <h2>4. alpha23 and alpha22: actions, colors and capability checks</h2>
+      <p>alpha23 renamed <code>Action</code> to <code>RemoteAction</code> and made <code>RemoteColor</code> a plain ARGB value (<code>Int.rc</code>) with Compose <code>Color</code> conversions kept as extensions. It deprecated the <code>rememberMutableRemote*</code> factories in favor of <code>remember { MutableRemote*(initialValue) }</code> and removed the old <code>RemoteModifier.animationSpec</code>. It also fixed chained <code>drawWithContent</code> modifiers dropping inner draw blocks.</p>
+      <p>alpha22 added <code>RemoteTimeVariables</code> and <code>RemoteConfiguration</code> for time, animation and display context as remote values, and profile checks: <code>currentProfileSupportsThemedColors()</code>, <code>currentProfileSupportsTouchModifiers()</code>, <code>currentProfileSupports()</code>, and (alpha23) <code>currentProfileSupportsPathClip()</code>. Those exist because the player that renders your document may be older than the creator that wrote it, so gate features on the profile.</p>
+<pre><code class="language-kotlin">val clickable = currentProfileSupportsTouchModifiers()
+val modifier = if (clickable) {
+    RemoteModifier.clickable(action = RemoteAction.None)
+} else {
+    RemoteModifier
+}</code></pre>
+      <p>The sketch above shows the gating pattern only. Check the KDoc for the exact <code>clickable</code> signature in alpha25, since it changed in this release.</p>
+
+      <h2>5. alpha21: themed colors and text measurement</h2>
+      <ul>
+        <li><code>RemoteColor.createThemedRemoteColor</code> for light/dark aware colors.</li>
+        <li><code>RemoteTextMeasurer</code> and <code>rememberRemoteTextMeasurer</code>, plus <code>Float.rsp</code> / <code>RemoteFloat.rsp</code> for sp units.</li>
+        <li>Players now load DEFLATE-compressed documents; spring animations no longer snap after an idle period or overshoot on dropped frames.</li>
+        <li><code>captureSingleRemoteDocument</code> and <code>captureRemoteDocument</code> were hardened, including a fix for <code>captureRemoteDocument</code> silently dropping updates when the collector lagged recomposition.</li>
+      </ul>
+
+      <h2>6. Migration checklist</h2>
+      <ol>
+        <li>Find-and-replace <code>RemoteState</code> to <code>RemoteValue</code> and <code>MutableRemoteState</code> to <code>MutableRemoteValue</code>; replace direct constructors with the top-level factories.</li>
+        <li>Remove any custom implementations of <code>Remote*</code> value types and scope interfaces; they are sealed now.</li>
+        <li>Swap <code>rememberMutableRemote*</code> for <code>remember { MutableRemote*(...) }</code>.</li>
+        <li>Fix <code>clickable</code> and enabled-state call sites for <code>RemoteBoolean</code> and <code>RemoteAction</code>.</li>
+        <li>Update <code>RemoteFitBox</code> and padding call sites (<code>contentAlignment</code>, <code>startPadding</code>/<code>endPadding</code>).</li>
+        <li>Make sure no document reuses a qualified named variable, since duplicates now throw.</li>
+      </ol>
+
+      <div class="callout-green"><p>Remote Compose is worth prototyping, not shipping on. The JVM authoring support in alpha24 is the interesting part: you can unit test document generation without an emulator.</p></div>
+
+      <p>Sources: AndroidX Compose Remote release notes (developer.android.com), retrieved Dec 12, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('compose-remote-1-0-0-alpha25-remotevalue-rename-kmp-creation');
+  </script>
+</body>
+</html>
