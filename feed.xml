@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 12 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Test Backup 1.0.0-alpha06: Automated Backup and Restore Testing with BackupRestoreController</title>
+      <link>https://bytevikas.com/blog/test-backup-1-0-0-alpha06-automated-backup-restore-testing.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/test-backup-1-0-0-alpha06-automated-backup-restore-testing.html</guid>
+      <pubDate>Sun, 13 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Backup</category>
+      <description>androidx.test.backup 1.0.0-alpha01 to alpha06 (Sep 23 to Dec 3, 2026): a JUnit 5 framework that seeds app data, backs it up, wipes or reinstalls the app, restores and verifies it. BackupRestoreController, StorageDomain, BackupTransportMode, AppResetMode.REINSTALL, CustomData actions and what changed in alpha06.</description>
+    </item>
     <item>
       <title>Remote Compose 1.0.0-alpha25: RemoteValue Rename, Sealed Scopes and Authoring Documents on the JVM</title>
       <link>https://bytevikas.com/blog/compose-remote-1-0-0-alpha25-remotevalue-rename-kmp-creation.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Sat, 14 Nov 2026 08:00:00 +0530</pubDate>
       <category>Camera</category>
       <description>CameraX 1.7.0-rc01 (Oct 21, 2026) and rc02 (Nov 4, 2026): bind use cases to physical cameras, Camera2Interop interfaces become abstract classes, Low Light Boost and Torch follow last-setting-wins, plus fixes for SurfaceTexture crashes, ImageAnalysis and VideoCapture leaks.</description>
-    </item>
-    <item>
-      <title>Media3 1.12.0-beta01: JSpecify Nullability, minSdk 24, CodecDB and the Removed APIs to Fix Before You Upgrade</title>
-      <link>https://bytevikas.com/blog/media3-1-12-0-beta01-jspecify-breaking-changes-codecdb.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/media3-1-12-0-beta01-jspecify-breaking-changes-codecdb.html</guid>
-      <pubDate>Fri, 13 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Media</category>
-      <description>Media3 1.12.0-beta01 (Nov 11, 2026): JSpecify replaces NullableType and UnknownNull, Gradle minSdk rises to 24, CodecDB recommends encoder settings, a subtitles slot lands in the Compose Player, and a list of removed deprecated symbols with their replacements.</description>
     </item>
   </channel>
 </rss>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Backup 1.0.0-alpha06: Automated Backup and Restore Testing with BackupRestoreController — bytevikas</title>
+  <meta name="description" content="androidx.test.backup 1.0.0-alpha01 to alpha06 (Sep 23 to Dec 3, 2026): a JUnit 5 framework that seeds app data, backs it up, wipes or reinstalls the app, restores and verifies it. BackupRestoreController, StorageDomain, BackupTransportMode, AppResetMode.REINSTALL, CustomData actions and what changed in alpha06." />
+  <link rel="canonical" href="https://bytevikas.com/blog/test-backup-1-0-0-alpha06-automated-backup-restore-testing.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Test Backup 1.0.0-alpha06: Automated Backup and Restore Testing with BackupRestoreController — bytevikas" />
+  <meta property="og:description" content="androidx.test.backup 1.0.0-alpha01 to alpha06 (Sep 23 to Dec 3, 2026): a JUnit 5 framework that seeds app data, backs it up, wipes or reinstalls the app, restores and verifies it. BackupRestoreController, StorageDomain, BackupTransportMode, AppResetMode.REINSTALL, CustomData actions and what changed in alpha06." />
+  <meta property="og:url" content="https://bytevikas.com/blog/test-backup-1-0-0-alpha06-automated-backup-restore-testing.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Test Backup 1.0.0-alpha06: Automated Backup and Restore Testing with BackupRestoreController — bytevikas" />
+  <meta name="twitter:description" content="androidx.test.backup 1.0.0-alpha01 to alpha06 (Sep 23 to Dec 3, 2026): a JUnit 5 framework that seeds app data, backs it up, wipes or reinstalls the app, restores and verifies it. BackupRestoreController, StorageDomain, BackupTransportMode, AppResetMode.REINSTALL, CustomData actions and what changed in alpha06." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#9bf6ff;--accent-dim:rgba(155,246,255,.1);--accent-border:rgba(155,246,255,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(155,246,255,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.backup{color:#9bf6ff;}
+
+    .callout{
+      background:rgba(155,246,255,.06);border:1px solid rgba(155,246,255,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(155,246,255,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat backup">Backup</span>
+      <span class="post-date">Dec 13, 2026</span>
+      <span class="read-time">7 min read</span>
+    </div>
+
+    <h1>Test Backup 1.0.0-alpha06: Automated Backup and Restore Testing with BackupRestoreController</h1>
+
+    <div class="post-body">
+      <p>Backup bugs are the quiet kind: a bad <code>dataExtractionRules</code> file or a forgotten <code>fullBackupContent</code> exclusion only shows up when a user moves to a new phone and finds their data gone. <strong>androidx.test.backup</strong> is a new AndroidX library that automates that scenario end to end. It is alpha (1.0.0-alpha01 on Sep 23, 2026, now at <strong>alpha06</strong> from Dec 3, 2026), but the shape is clear enough to start using. Everything below comes from the official AndroidX release notes, retrieved Dec 13, 2026.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">alpha06</div><div class="announce-lbl">latest, Dec 3, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">4</div><div class="announce-lbl">BackupTransportMode options</div></div>
+        <div class="announce-card"><div class="announce-num">JUnit 5</div><div class="announce-lbl">host-side extension</div></div>
+      </div>
+
+      <h2>1. What it does</h2>
+      <p>The framework automates the full lifecycle: seed app state, back it up according to your configured rules (<code>dataExtractionRules</code> and <code>fullBackupContent</code>), wipe the app, restore, and verify the data. It ships as two artifacts. <code>backup-host</code> runs on your computer and orchestrates backup, wipe and restore over ADB; <code>backup</code> runs on the device and populates and verifies app data.</p>
+<pre><code class="language-kotlin">dependencies {
+    androidTestImplementation("androidx.test.backup:backup:1.0.0-alpha06")
+    testImplementation("androidx.test.backup:backup-host:1.0.0-alpha06")
+}</code></pre>
+      <div class="callout"><p><strong>Alpha means alpha.</strong> The API changed in every release, including removals in alpha04 and a parameter split in alpha06. Pin the exact version.</p></div>
+
+      <h2>2. The building blocks</h2>
+      <ul>
+        <li><code>BackupRestoreController</code>: the host-side interface. <code>runBackupRestoreFlow</code> is the convenience pipeline; <code>performBackup</code>, <code>performRestore</code>, <code>clearAppData</code>, <code>fetchDeviceLogs</code> and <code>runOnDevice</code> give finer control. Both Kotlin coroutines and Java <code>ListenableFuture</code> are supported.</li>
+        <li><code>BackupRestoreExtension</code>: a JUnit 5 Jupiter extension that injects the controller into your tests, manages ADB sessions, installs the tested and test APKs, and dismisses the lockscreen so credential-protected storage is unlocked.</li>
+        <li><code>BackupRestoreTestRunner</code>: the on-device instrumentation runner that executes the requested device actions inside the app sandbox.</li>
+        <li><code>StorageDomain</code>: typed descriptors (<code>Preference</code>, <code>Database</code>, <code>TextFile</code>, <code>BinaryFile</code>) for seeding and asserting data across credential-protected (CE) and device-protected (DE) storage.</li>
+        <li><code>BackupDeviceAction</code>: the contract for custom on-device actions.</li>
+        <li><code>@Device</code> and <code>@Isolation</code>: pick devices by serial, API level or multi-device role, and set the isolation policy (<code>IsolationPolicy.AUTOMATIC</code> or <code>MANUAL</code>).</li>
+      </ul>
+
+      <h2>3. Transport modes</h2>
+      <p><code>BackupTransportMode</code> selects which platform backup topology to simulate:</p>
+      <ul>
+        <li><code>DEVICE_TO_DEVICE</code>: physical device migration over USB or Wi-Fi Direct.</li>
+        <li><code>CLOUD_ENCRYPTED</code>: cloud backup with client-side end-to-end encryption.</li>
+        <li><code>CLOUD_UNENCRYPTED</code>: standard cloud backup.</li>
+        <li><code>LOCAL</code>: offline local filesystem backup, the fastest for iteration.</li>
+      </ul>
+
+      <h2>4. What a test looks like</h2>
+      <p>The release notes describe the pieces but do not publish a complete sample, so the sketch below is my assembly of the named APIs and not copied from the docs. Parameter shapes for <code>StorageDomain</code> and <code>runBackupRestoreFlow</code> may differ; check the KDoc for your version.</p>
+<pre><code class="language-kotlin">@ExtendWith(BackupRestoreExtension::class)
+class SettingsBackupTest {
+
+    @Test
+    fun preferencesSurviveCloudRestore(controller: BackupRestoreController) = runTest {
+        // Seed with StorageDomain.Preference / Database entries, then run
+        // the flow: back up, wipe, restore, verify.
+        // controller.runBackupRestoreFlow(...)
+    }
+}</code></pre>
+      <p>Since alpha03, <code>@BackupRestoreConfig</code> can be omitted in AGP backup test suites (the tested app is targeted automatically), <code>@Nested</code> classes inherit config and isolation from the outer class, and the controller can be injected into constructors and <code>@BeforeAll</code> methods.</p>
+
+      <h2>5. alpha06 (Dec 3, 2026)</h2>
+      <ul>
+        <li>New <code>BackupRestoreController.reinstallApp</code> and <code>AppResetMode</code>. With <code>AppResetMode.REINSTALL</code>, <code>runBackupRestoreFlow</code> reinstalls the app before restore instead of clearing its data. It cannot be combined with <code>BackupTransportMode.LOCAL</code>.</li>
+        <li><code>StorageDomain.CustomData</code> now takes <code>populateArgs</code> and <code>verifyArgs</code> instead of a single <code>args</code>; pass both or neither. <code>BackupRestoreExtension.resolveParameter</code> and <code>supportsParameter</code> take non-null parameters.</li>
+        <li>Backups in <code>CLOUD_UNENCRYPTED</code> mode no longer include authentication data such as restore credentials.</li>
+        <li><code>performBackup</code> and <code>performRestore</code> now succeed when a backup holds only authentication data (for example a device-to-device backup of an app with <code>android:allowBackup=false</code>). <code>runBackupRestoreFlow</code> still fails in that case unless all its storage domains are <code>CustomData</code> or <code>ExcludedData</code>.</li>
+      </ul>
+
+      <h2>6. What came before</h2>
+      <ul>
+        <li><strong>alpha05 (Dec 2):</strong> test reports now record executed steps, device details, host logs and backup rule diagnostics, with failure notices naming the failed step and likely causes. Consecutive built-in seed/verify actions are batched into one device run, <code>LOCAL</code> backup and restore got faster, and Guava in <code>backup-host</code> moved to 33.7.2-jre to remediate a vulnerability.</li>
+        <li><strong>alpha04 (Nov 4):</strong> <code>StorageDomain.DataStorePreference</code> for Preferences DataStore, <code>StorageDomain.CustomData</code>, and <code>StorageDomain.ExcludedData</code> to verify that excluded data is not restored; <code>isDeviceProtectedStorage</code> for DE storage; a <code>restoreOn</code> parameter for cross-device flows; <code>uninstallApp()</code>; <code>minApi</code>/<code>maxApi</code> on <code>@Device</code>; automatic device-log capture on failure. <code>BackupDeviceAction.phase</code> and its constants were removed.</li>
+        <li><strong>alpha03 (Oct 21):</strong> tests now fail instead of passing silently when a backup is skipped or empty, timeouts stop hangs on unresponsive devices, and generated backup archives are kept on disk after the run.</li>
+        <li><strong>alpha02 (Oct 7):</strong> shell arguments are escaped to prevent command injection, <code>clearAppData</code> throws <code>IOException</code> when <code>pm clear</code> does not report success, and storage assertions were hardened against silent passes.</li>
+      </ul>
+
+      <h2>7. Where to start</h2>
+      <ol>
+        <li>Write one test per storage type you care about: a <code>Preference</code>, a <code>Database</code> row, and a file.</li>
+        <li>Add an <code>ExcludedData</code> check for anything your rules deliberately leave out, such as tokens or caches.</li>
+        <li>Run under <code>CLOUD_ENCRYPTED</code> and <code>DEVICE_TO_DEVICE</code>, since rules can differ between them.</li>
+        <li>Use <code>LOCAL</code> for fast local iteration, then <code>AppResetMode.REINSTALL</code> on the transports that support it, to mimic a real restore onto a fresh install.</li>
+      </ol>
+
+      <div class="callout-green"><p>Backup rules are code that never runs until it matters. Even one automated restore test in CI turns a silent data-loss risk into a failing build.</p></div>
+
+      <p>Sources: AndroidX Test Backup release notes (developer.android.com), retrieved Dec 13, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('test-backup-1-0-0-alpha06-automated-backup-restore-testing');
+  </script>
+</body>
+</html>
