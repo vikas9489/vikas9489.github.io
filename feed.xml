@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 13 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Compose Material3 1.6.0-alpha01 and alpha02: Shared Axis Transitions, TextFieldState Deprecations and Typography Fixes</title>
+      <link>https://bytevikas.com/blog/compose-material3-1-6-0-alpha-text-field-state-shared-axis-switch-drag.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/compose-material3-1-6-0-alpha-text-field-state-shared-axis-switch-drag.html</guid>
+      <pubDate>Mon, 14 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Design</category>
+      <description>Compose Material3 1.6.0-alpha01 (Nov 18, 2026) and alpha02 (Dec 2, 2026): HorizontalSharedAxisNavigationTransitions and FadeThroughNavigationTransitions, value/onValueChange TextField overloads deprecated, Shapes.full/none, typography letterSpacing fixes, draggable Switch thumb, BorderRenderer focus rings, ButtonGroupMenuState.Saver.</description>
+    </item>
     <item>
       <title>Test Backup 1.0.0-alpha06: Automated Backup and Restore Testing with BackupRestoreController</title>
       <link>https://bytevikas.com/blog/test-backup-1-0-0-alpha06-automated-backup-restore-testing.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Sun, 15 Nov 2026 08:00:00 +0530</pubDate>
       <category>Design</category>
       <description>Material3 1.5.0-rc01 (Nov 4, 2026) is bug fixes only, which makes it the freeze point. A checklist of every source-breaking change since alpha25: Slider and RangeSlider state, Vibrant TimePicker renames, ExposedDropdownMenu import, ToggleButton, carousel and SearchBar scroll APIs.</description>
-    </item>
-    <item>
-      <title>CameraX 1.7.0-rc01 and rc02: Physical Camera Binding, Camera2Interop Abstract Classes and the Leak and Crash Fixes</title>
-      <link>https://bytevikas.com/blog/camerax-1-7-0-rc-physical-cameras-leak-fixes.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/camerax-1-7-0-rc-physical-cameras-leak-fixes.html</guid>
-      <pubDate>Sat, 14 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Camera</category>
-      <description>CameraX 1.7.0-rc01 (Oct 21, 2026) and rc02 (Nov 4, 2026): bind use cases to physical cameras, Camera2Interop interfaces become abstract classes, Low Light Boost and Torch follow last-setting-wins, plus fixes for SurfaceTexture crashes, ImageAnalysis and VideoCapture leaks.</description>
     </item>
   </channel>
 </rss>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compose Material3 1.6.0-alpha01 and alpha02: Shared Axis Transitions, TextFieldState Deprecations and Typography Fixes — bytevikas</title>
+  <meta name="description" content="Compose Material3 1.6.0-alpha01 (Nov 18, 2026) and alpha02 (Dec 2, 2026): HorizontalSharedAxisNavigationTransitions and FadeThroughNavigationTransitions, value/onValueChange TextField overloads deprecated, Shapes.full/none, typography letterSpacing fixes, draggable Switch thumb, BorderRenderer focus rings, ButtonGroupMenuState.Saver." />
+  <link rel="canonical" href="https://bytevikas.com/blog/compose-material3-1-6-0-alpha-text-field-state-shared-axis-switch-drag.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Compose Material3 1.6.0-alpha01 and alpha02: Shared Axis Transitions, TextFieldState Deprecations and Typography Fixes — bytevikas" />
+  <meta property="og:description" content="Compose Material3 1.6.0-alpha01 (Nov 18, 2026) and alpha02 (Dec 2, 2026): HorizontalSharedAxisNavigationTransitions and FadeThroughNavigationTransitions, value/onValueChange TextField overloads deprecated, Shapes.full/none, typography letterSpacing fixes, draggable Switch thumb, BorderRenderer focus rings, ButtonGroupMenuState.Saver." />
+  <meta property="og:url" content="https://bytevikas.com/blog/compose-material3-1-6-0-alpha-text-field-state-shared-axis-switch-drag.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Compose Material3 1.6.0-alpha01 and alpha02: Shared Axis Transitions, TextFieldState Deprecations and Typography Fixes — bytevikas" />
+  <meta name="twitter:description" content="Compose Material3 1.6.0-alpha01 (Nov 18, 2026) and alpha02 (Dec 2, 2026): HorizontalSharedAxisNavigationTransitions and FadeThroughNavigationTransitions, value/onValueChange TextField overloads deprecated, Shapes.full/none, typography letterSpacing fixes, draggable Switch thumb, BorderRenderer focus rings, ButtonGroupMenuState.Saver." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#ff6b6b;--accent-dim:rgba(255,107,107,.1);--accent-border:rgba(255,107,107,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(255,107,107,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.design{color:#ff6b6b;}
+
+    .callout{
+      background:rgba(255,107,107,.06);border:1px solid rgba(255,107,107,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(255,107,107,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat design">Design</span>
+      <span class="post-date">Dec 14, 2026</span>
+      <span class="read-time">7 min read</span>
+    </div>
+
+    <h1>Compose Material3 1.6.0-alpha01 and alpha02: Shared Axis Transitions, TextFieldState Deprecations and Typography Fixes</h1>
+
+    <div class="post-body">
+      <p>Material3 <strong>1.5.0</strong> went stable on Nov 18, 2026, and the 1.6 line started the same day. <strong>1.6.0-alpha01</strong> (Nov 18) and <strong>1.6.0-alpha02</strong> (Dec 2) are small in API surface but contain changes that can alter how your app looks and behaves on upgrade: new navigation transitions, a deprecation wave for the value-based text field overloads, and typography letter-spacing corrections. Everything below comes from the official AndroidX Compose Material3 release notes, retrieved Dec 14, 2026.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">alpha02</div><div class="announce-lbl">latest, Dec 2, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">2</div><div class="announce-lbl">new navigation transition sets</div></div>
+        <div class="announce-card"><div class="announce-num">1.5.0</div><div class="announce-lbl">stable baseline, Nov 18, 2026</div></div>
+      </div>
+
+      <h2>1. Shared axis and fade through navigation transitions</h2>
+      <p>alpha01 adds <code>HorizontalSharedAxisNavigationTransitions</code> and <code>FadeThroughNavigationTransitions</code>, the Material 3 shared axis and fade through patterns, including predictive back support. The release notes list the types but not a usage sample, so I will not invent wiring code here. If you use Navigation3, check the KDoc of these types for how they plug into your <code>NavDisplay</code> transition specs before adopting.</p>
+
+      <h2>2. TextField: value/onValueChange overloads are deprecated</h2>
+      <p>The biggest migration item. alpha01 deprecates the <code>TextField</code> and <code>OutlinedTextField</code> overloads that take <code>value</code> and <code>onValueChange</code>, along with <code>TextFieldDefaults.DecorationBox</code> and <code>OutlinedTextFieldDefaults.DecorationBox</code>. The replacement is the <code>TextFieldState</code> overloads plus the decorator APIs.</p>
+<pre><code class="language-kotlin">// Deprecated in 1.6.0-alpha01
+var text by remember { mutableStateOf("") }
+OutlinedTextField(value = text, onValueChange = { text = it })
+
+// Preferred
+val state = rememberTextFieldState()
+OutlinedTextField(state = state)</code></pre>
+      <p>Related alpha01 changes: focusing a text field no longer recomposes its container, the outlined border no longer recomposes every frame while animating, and <code>OutlinedTextFieldDefaults.tonalColors</code> now uses a transparent container color. alpha02 also fixes prefix, suffix and placeholder not appearing when initially null or toggled.</p>
+      <div class="callout"><p><strong>Deprecation, not removal.</strong> Both overload families still compile. Plan the move to <code>TextFieldState</code> screen by screen rather than as one big-bang change.</p></div>
+
+      <h2>3. Typography letter-spacing now matches the spec</h2>
+      <p>alpha02 fixes <code>letterSpacing</code> for several styles to match the M3 type scale: <code>displayLarge</code> (-0.25.sp), <code>titleMedium</code> (0.15.sp), <code>bodyMedium</code> (0.25.sp), <code>displayLargeEmphasized</code> (-0.25.sp) and <code>bodyLargeEmphasized</code> (0.5.sp). This is a visible change: text may reflow slightly. To keep the old values, override the style:</p>
+<pre><code class="language-kotlin">val legacy = MaterialTheme.typography.copy(
+    bodyMedium = MaterialTheme.typography.bodyMedium.copy(letterSpacing = /* your previous value */ 0.sp)
+)
+MaterialTheme(typography = legacy) { /* ... */ }</code></pre>
+      <p>Take a screenshot-test baseline before and after upgrading, since the shift is subtle and easy to miss in review.</p>
+
+      <h2>4. Shapes: full and none tokens</h2>
+      <p>alpha02 adds <code>Shapes.full</code>, <code>Shapes.none</code>, <code>ShapeDefaults.Full</code> and <code>ShapeDefaults.None</code>, so the CornerFull and CornerNone tokens can be overridden through <code>MaterialTheme.shapes</code>. It also fixes <code>Shapes.copy()</code> resetting <code>largeIncreased</code>, <code>extraLargeIncreased</code> and <code>extraExtraLarge</code> to defaults. If you call <code>copy()</code> on a custom shape set, that was silently dropping your values.</p>
+
+      <h2>5. Switch, sheets and menus</h2>
+      <ul>
+        <li><strong>Switch:</strong> the thumb can now be dragged between checked and unchecked and animates press transitions instead of snapping; click handling and mid-animation reversal are fixed (alpha02).</li>
+        <li><strong>ModalBottomSheet:</strong> short sheets no longer need two back presses to close. With <code>PartiallyExpanded</code> enabled, the sheet rests at half its content height (no more than half the screen); remove that anchor with <code>enabledValues</code>. This sits behind <code>ComposeMaterial3Flags.isBottomSheetPartiallyExpandedDeterministicEnabled</code> (alpha01).</li>
+        <li><strong>ButtonGroup:</strong> new <code>ButtonGroupMenuState.Saver</code> so the overflow menu state survives configuration changes, plus a fix for a crash when overflowing at a fixed width such as <code>Modifier.fillMaxWidth()</code>.</li>
+        <li><strong>Tooltips:</strong> <code>rememberTooltipState</code> no longer loses visibility across configuration changes, and the caret alignment under rounded corners near screen edges is fixed.</li>
+        <li><strong>DropdownMenuItem:</strong> <code>trailingContent</code> is no longer cut off with long text or large font scale.</li>
+      </ul>
+
+      <h2>6. Sliders, pickers and progress</h2>
+      <ul>
+        <li>alpha01 marks <code>SliderState</code> and <code>RangeSliderState</code> as <code>@Stable</code>, fixes a TalkBack freeze when a Slider updates automatically (for example during video playback), fixes precision loss when discrete sliders snap to integer ticks, and fixes <code>RangeSlider</code> not updating on tap when thumbs overlap.</li>
+        <li>TimePicker: clock face selector now updates after toggling AM/PM, AM/PM text no longer clips at large font scales, and alpha02 adds <code>selectableGroup</code> and traversal group semantics to the hour and minute selectors.</li>
+        <li><code>LinearWavyProgressIndicator</code> and <code>CircularWavyProgressIndicator</code> show an indeterminate indicator while progress is not a finite number such as <code>Float.NaN</code>, then animate to determinate once it is.</li>
+        <li><code>LoadingIndicator</code> shares shape morphs across instances, which speeds up composition; expressive <code>ListItem</code> and <code>SegmentedListItem</code> also got performance work.</li>
+      </ul>
+
+      <h2>7. Focus rings use BorderRenderer</h2>
+      <p>Inset focus rings in <code>material3-ripple</code> now use <code>BorderRenderer</code> by default in alpha02. If you hit a regression, set <code>ComposeMaterial3RippleFlags.isBorderRendererFocusRingEnabled = false</code> before Compose is initialized. Negative inset values are documented as unsupported and treated as 0.dp.</p>
+
+      <h2>8. Dependency bumps</h2>
+      <p>alpha01 moves <code>material3</code> to depend on <code>androidx.graphics:graphics-shapes:1.1.0</code> and <code>androidx.compose.foundation:foundation:1.14.0-alpha01</code>. That means adopting 1.6 alphas pulls you onto the Foundation 1.14 alpha line, which is worth knowing before you try it in a production module.</p>
+
+      <h2>9. Should you upgrade?</h2>
+      <ol>
+        <li>Stay on 1.5.0 for production; 1.6 is alpha and API can still move.</li>
+        <li>Try alpha02 on a branch, run your screenshot tests, and look specifically at text-heavy screens for letter-spacing changes.</li>
+        <li>Start migrating new text fields to <code>TextFieldState</code> now; the deprecation tells you which way the API is going.</li>
+        <li>If you ship custom shape sets, verify <code>Shapes.copy()</code> results after the fix.</li>
+      </ol>
+
+      <div class="callout-green"><p>Early alphas are where small rendering changes like letter-spacing land quietly. A branch with screenshot tests is the cheapest way to find them before they reach users.</p></div>
+
+      <p>Sources: AndroidX Compose Material3 release notes (developer.android.com), retrieved Dec 14, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('compose-material3-1-6-0-alpha-text-field-state-shared-axis-switch-drag');
+  </script>
+</body>
+</html>
