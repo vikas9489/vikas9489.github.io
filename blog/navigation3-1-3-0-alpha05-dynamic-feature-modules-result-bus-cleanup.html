@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navigation3 1.3.0-alpha05: Dynamic Feature Modules, Entry Providers by Reflection and ResultEventBus Cleanup — bytevikas</title>
+  <meta name="description" content="Navigation3 1.3.0-alpha05 (Nov 18, 2026) adds navigation3-dynamic-features: DynamicFeatureNavEntryDecorator installs Play Feature Delivery modules on first navigation, DynamicFeatureModuleEntryProvider, dynamicFeatureModule(), plus alpha06 ResultEventBus.removeAllResults() and a NavBackStack.toList() thread-safety fix." />
+  <link rel="canonical" href="https://bytevikas.com/blog/navigation3-1-3-0-alpha05-dynamic-feature-modules-result-bus-cleanup.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Navigation3 1.3.0-alpha05: Dynamic Feature Modules, Entry Providers by Reflection and ResultEventBus Cleanup — bytevikas" />
+  <meta property="og:description" content="Navigation3 1.3.0-alpha05 (Nov 18, 2026) adds navigation3-dynamic-features: DynamicFeatureNavEntryDecorator installs Play Feature Delivery modules on first navigation, DynamicFeatureModuleEntryProvider, dynamicFeatureModule(), plus alpha06 ResultEventBus.removeAllResults() and a NavBackStack.toList() thread-safety fix." />
+  <meta property="og:url" content="https://bytevikas.com/blog/navigation3-1-3-0-alpha05-dynamic-feature-modules-result-bus-cleanup.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Navigation3 1.3.0-alpha05: Dynamic Feature Modules, Entry Providers by Reflection and ResultEventBus Cleanup — bytevikas" />
+  <meta name="twitter:description" content="Navigation3 1.3.0-alpha05 (Nov 18, 2026) adds navigation3-dynamic-features: DynamicFeatureNavEntryDecorator installs Play Feature Delivery modules on first navigation, DynamicFeatureModuleEntryProvider, dynamicFeatureModule(), plus alpha06 ResultEventBus.removeAllResults() and a NavBackStack.toList() thread-safety fix." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#f97316;--accent-dim:rgba(249,115,22,.1);--accent-border:rgba(249,115,22,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(249,115,22,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.nav{color:#f97316;}
+
+    .callout{
+      background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(249,115,22,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat nav">Nav</span>
+      <span class="post-date">Dec 15, 2026</span>
+      <span class="read-time">7 min read</span>
+    </div>
+
+    <h1>Navigation3 1.3.0-alpha05: Dynamic Feature Modules, Entry Providers by Reflection and ResultEventBus Cleanup</h1>
+
+    <div class="post-body">
+      <p>Navigation3 1.3.0-alpha05 (Nov 18, 2026) finally answers a question I keep hearing from teams with large apps: how do I deliver a screen from a Play Feature Delivery module without hand-rolling the install flow? A new artifact, <code>navigation3-dynamic-features</code>, wires <code>SplitInstallManager</code> into <code>NavDisplay</code>. Alpha06 (Dec 2, 2026) then adds one cleanup API for hoisted result buses. Everything below comes from the AndroidX release notes; both are alphas, so treat signatures as moving.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">alpha05</div><div class="announce-lbl">Nov 18, 2026: dynamic feature modules in Navigation3</div></div>
+        <div class="announce-card"><div class="announce-num">alpha06</div><div class="announce-lbl">Dec 2, 2026: ResultEventBus.removeAllResults()</div></div>
+        <div class="announce-card"><div class="announce-num">1.2.2</div><div class="announce-lbl">current stable, Nov 18, 2026</div></div>
+      </div>
+
+      <div class="callout"><p><strong>Where this lives:</strong> the new artifact is <code>androidx.navigation3:navigation3-dynamic-features</code>. The release page now lists it next to <code>navigation3-runtime</code> and <code>navigation3-ui</code> at version <code>1.3.0-alpha06</code>.</p></div>
+
+      <h2>1. The idea: install on first navigation</h2>
+      <p><code>DynamicFeatureNavEntryDecorator</code> takes a <code>SplitInstallManager</code> and installs a dynamic feature module the first time the user navigates to it. You create it with <code>rememberDynamicFeatureNavEntryDecorator</code>, add it to the <code>NavDisplay</code> entry decorators, and use its <code>entryProvider</code> wrapper. Inside that provider you register each module with <code>dynamicFeatureModule()</code>.</p>
+      <pre><code>val dynamicFeatureDecorator =
+    rememberDynamicFeatureNavEntryDecorator&lt;NavKey&gt;(
+        splitInstallManager = rememberSplitInstallManager(),
+        defaultLoadingContent = { LoadingIndicator() }
+    )
+
+NavDisplay(
+    backStack = backStack,
+    entryDecorators = listOf(
+        rememberSaveableStateHolderNavEntryDecorator(),
+        dynamicFeatureDecorator,
+    ),
+    entryProvider = dynamicFeatureDecorator.entryProvider {
+        entry&lt;HomeKey&gt; { HomeScreen() }
+        dynamicFeatureModule(
+            initialKey = PremiumKey,
+            moduleName = "premium",
+            entryProviderClassName = "com.example.premium.PremiumModuleEntryProvider",
+            loadingContent = { state -&gt;
+                when (state.status()) {
+                    SplitInstallSessionStatus.FAILED -&gt; Text("Failure")
+                    SplitInstallSessionStatus.REQUIRES_USER_CONFIRMATION -&gt; {
+                        // Call SplitInstallManager::startConfirmationDialogForResult
+                    }
+                    else -&gt; Text("Loading premium feature...")
+                }
+            },
+        )
+    },
+)</code></pre>
+      <p>This mirrors the sample in the release notes, with my own <code>backStack</code> and <code>HomeScreen</code> filled in for readability. The <code>loadingContent</code> lambda receives the install session state, so you decide what the user sees while the module downloads, when it fails, and when Play needs user confirmation for a large download.</p>
+
+      <h2>2. The module side: a reflection-resolved entry provider</h2>
+      <p>The feature module cannot be referenced at compile time from the app module, so its entries are resolved at runtime. You extend <code>DynamicFeatureModuleEntryProvider</code> inside the feature module. The app finds it by the fully qualified class name you pass as <code>entryProviderClassName</code>, loaded with Java reflection after installation completes.</p>
+      <pre><code>// :premium dynamic feature module
+class PremiumModuleEntryProvider : DynamicFeatureModuleEntryProvider&lt;NavKey&gt; {
+    override fun EntryProviderScope&lt;NavKey&gt;.buildEntries() {
+        entry&lt;PremiumKey&gt; { Text("PremiumScreen") }
+        entry&lt;PremiumSubKey&gt; { Text("SubScreen") }
+    }
+}</code></pre>
+      <div class="callout-green"><p>Because the lookup is by string and reflection, a typo in <code>entryProviderClassName</code> only fails at runtime, and R8 can rename or remove a class nobody references directly. Add a keep rule for your provider classes and test the installed-module path on a real bundle, not only in debug.</p></div>
+      <p>The release notes describe the lookup as reflective but do not mention shrinker rules, so the keep-rule advice is my inference from how reflection and R8 interact, not an official recommendation.</p>
+
+      <h2>3. Where to define the NavKeys</h2>
+      <p>The initial key used to navigate into the module can live in the main module or a shared module, so both sides can see it. Sub-screen keys can stay private to the feature module.</p>
+      <pre><code>// :main app module, also visible to :premium
+@Serializable data object PremiumKey : NavKey
+
+// :premium module only, invisible to other modules
+@Serializable internal data object PremiumSubKey : NavKey</code></pre>
+      <p>That split is the practical win: the rest of the app can push <code>PremiumKey</code> onto the back stack without depending on anything inside the feature, and the feature owns its internal navigation.</p>
+
+      <h2>4. Supporting API changes in alpha05</h2>
+      <ul>
+        <li><code>EntryProviderScope</code> is now open and <code>EntryProviderScope.build()</code> is public, so the entry provider DSL can be extended. That is what makes <code>dynamicFeatureModule()</code> possible.</li>
+        <li><code>SharedTransitionScope.DeferredTransitionBehavior</code> with values <code>FollowContainer</code>, <code>Static</code> and <code>SeekToTarget</code>, plus <code>SharedContentConfig.deferredTransitionBehavior</code> and <code>MutableContentTransform.sharedElementProgress</code>, lets shared elements seek toward target bounds during the deferred (gesture) phase. <code>permitTransformDuringDeferredTransition</code> is deprecated.</li>
+        <li>The <code>watchosArm32</code> target is removed because Kotlin 2.5 no longer supports it.</li>
+      </ul>
+
+      <h2>5. Bug fix and a resolved known issue</h2>
+      <ul>
+        <li><strong>Thread safety:</strong> calling <code>NavBackStack.toList()</code> on a background thread while the Main thread mutated the stack threw <code>ConcurrentModificationException</code>. <code>NavBackStack</code> now has its own <code>toList()</code> that delegates to the thread-safe one on the underlying <code>SnapshotStateList</code>.</li>
+        <li><strong>Shared elements:</strong> 1.3.0-alpha01 listed two known issues, shared elements rendering in the outgoing scene and not seeking during the gesture phase. Alpha05 now depends on Compose Animation 1.14, which the notes say addresses both.</li>
+      </ul>
+
+      <h2>6. Alpha06: cleaning up a hoisted ResultEventBus</h2>
+      <p>The only change in alpha06 is <code>ResultEventBus.removeAllResults()</code>. It removes every channel cached in the bus and closes the discarded channels. Buffered values are cleared on close, so they are not replayed if a channel is recreated under the same key. The notes say to use it for a bus hoisted outside composition.</p>
+      <pre><code>class CheckoutViewModel : ViewModel() {
+    val resultBus = ResultEventBus()   // hoisted outside composition
+
+    override fun onCleared() {
+        resultBus.removeAllResults()   // alpha06: close channels, drop buffered values
+    }
+}</code></pre>
+      <p>I am assuming a plain <code>ResultEventBus()</code> constructor here for illustration; the notes mention hoisting via <code>rememberResultEventBus</code>, so check the reference for how to obtain your instance. The lifecycle point stands either way: a bus that outlives composition should be cleared when its owner goes away.</p>
+
+      <h2>Should you adopt it now?</h2>
+      <ul>
+        <li><strong>Stay on 1.2.2</strong> for production unless you already ship dynamic feature modules and are blocked on navigation for them.</li>
+        <li><strong>Try alpha06 in a branch</strong> if you have one lazily delivered feature, such as a premium or heavy editor module. Verify the install, failure and confirmation states from your loading lambda.</li>
+        <li><strong>Plan for reflection:</strong> add shrinker rules and an instrumented test of the installed-module path before shipping.</li>
+      </ul>
+
+      <p>Sources: the AndroidX release notes for <code>androidx.navigation3</code> (1.3.0-alpha05, 1.3.0-alpha06, 1.2.2, retrieved Dec 15, 2026).</p>
+
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('navigation3-1-3-0-alpha05-dynamic-feature-modules-result-bus-cleanup');
+  </script>
+</body>
+</html>
