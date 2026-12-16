@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppFunctions 1.0.0 Stable and 1.1.0-alpha01: Behavior Hints Map to MCP Tool Annotations — bytevikas</title>
+  <meta name="description" content="AppFunctions 1.0.0 went stable on Nov 18, 2026, and 1.1.0-alpha01 (Dec 2, 2026) adds @AppFunctionBehaviorHints (isReadOnly, isDestructive, isIdempotent, isOpenWorld) mapped to MCP ToolAnnotations and an executeAppFunction overload taking AppInteractionSession." />
+  <link rel="canonical" href="https://bytevikas.com/blog/appfunctions-1-0-0-stable-behavior-hints-mcp-tool-annotations.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="AppFunctions 1.0.0 Stable and 1.1.0-alpha01: Behavior Hints Map to MCP Tool Annotations — bytevikas" />
+  <meta property="og:description" content="AppFunctions 1.0.0 went stable on Nov 18, 2026, and 1.1.0-alpha01 (Dec 2, 2026) adds @AppFunctionBehaviorHints (isReadOnly, isDestructive, isIdempotent, isOpenWorld) mapped to MCP ToolAnnotations and an executeAppFunction overload taking AppInteractionSession." />
+  <meta property="og:url" content="https://bytevikas.com/blog/appfunctions-1-0-0-stable-behavior-hints-mcp-tool-annotations.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="AppFunctions 1.0.0 Stable and 1.1.0-alpha01: Behavior Hints Map to MCP Tool Annotations — bytevikas" />
+  <meta name="twitter:description" content="AppFunctions 1.0.0 went stable on Nov 18, 2026, and 1.1.0-alpha01 (Dec 2, 2026) adds @AppFunctionBehaviorHints (isReadOnly, isDestructive, isIdempotent, isOpenWorld) mapped to MCP ToolAnnotations and an executeAppFunction overload taking AppInteractionSession." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#67e8f9;--accent-dim:rgba(103,232,249,.1);--accent-border:rgba(103,232,249,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(103,232,249,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.agents{color:#67e8f9;}
+
+    .callout{
+      background:rgba(103,232,249,.06);border:1px solid rgba(103,232,249,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(103,232,249,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat agents">Design</span>
+      <span class="post-date">Dec 16, 2026</span>
+      <span class="read-time">6 min read</span>
+    </div>
+
+    <h1>AppFunctions 1.0.0 Stable and 1.1.0-alpha01: Behavior Hints Map to MCP Tool Annotations</h1>
+
+    <div class="post-body">
+      <p>AppFunctions, the Jetpack library that lets an app expose functions to on-device agents, reached <strong>1.0.0 stable on Nov 18, 2026</strong>. The release notes for 1.0.0 say only "Version bump to Stable", so the interesting news is what came next: <strong>1.1.0-alpha01 (Dec 2, 2026)</strong> adds <code>@AppFunctionBehaviorHints</code>, a way to tell agents whether a function is read-only, destructive, idempotent or reaches outside your app. If you followed the <a href="appfunctions-1-0-rc01-migration-from-alpha10.html">rc01 migration post</a>, this is the first new API since.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.0.0</div><div class="announce-lbl">stable, Nov 18, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">4</div><div class="announce-lbl">behavior hint flags</div></div>
+        <div class="announce-card"><div class="announce-num">1.1.0-alpha01</div><div class="announce-lbl">Dec 2, 2026</div></div>
+      </div>
+
+      <h2>1. What 1.0.0 means</h2>
+      <p>Stable is a version bump on top of rc01 (Nov 4), whose own notes were a bump to RC plus removal of the legacy aggregation compiler option. The API surface you migrated to in beta01 and rc01 (<code>AppFunctionDeclaration</code>, explicit <code>isDescribedByKDoc</code>, <code>AppFunctionState</code>, <code>instructions</code> on app metadata) is the stable one. The 1.0.0 notes list the <code>appfunctions</code>, <code>appfunctions-compiler</code> and <code>appfunctions-testing</code> artifacts.</p>
+
+      <h2>2. Behavior hints: advisory metadata for agents</h2>
+      <p>1.1.0-alpha01 adds <code>@AppFunctionBehaviorHints</code>. Put it on a function annotated with <code>@AppFunctionDeclaration</code>, or on an interface annotated with <code>@AppFunctionSignature</code> for dynamically registered functions. It populates <code>AppFunctionMetadata.behaviorHints</code>; without the annotation, that property is <code>null</code>.</p>
+<pre><code class="language-kotlin">@AppFunctionDeclaration(isDescribedByKDoc = false)
+@AppFunctionBehaviorHints(
+    isReadOnly = false,
+    isDestructive = true,
+    isIdempotent = true,
+    isOpenWorld = false,
+)
+suspend fun deleteNote(noteId: String) { /* ... */ }</code></pre>
+      <p>The four properties follow the Model Context Protocol <code>ToolAnnotations</code> specification, which fits the library's existing alignment with MCP naming (<code>AppFunctionAppMetadata.instructions</code> in beta01):</p>
+      <ul>
+        <li><strong>isReadOnly:</strong> the function does not modify its environment.</li>
+        <li><strong>isDestructive:</strong> it may delete or overwrite existing data, as opposed to only creating new records. Meaningful only when <code>isReadOnly</code> is false.</li>
+        <li><strong>isIdempotent:</strong> calling it repeatedly with the same arguments has no additional effect. Also meaningful only when <code>isReadOnly</code> is false.</li>
+        <li><strong>isOpenWorld:</strong> it may touch an external "open world", such as searching the web, messaging external recipients or calling third-party services, rather than staying inside local app storage.</li>
+      </ul>
+      <p>For a function registered at runtime, the same annotation sits on the signature interface:</p>
+<pre><code class="language-kotlin">@AppFunctionSignature(
+    scope = AppFunctionMetadata.SCOPE_GLOBAL,
+    appFunctionXmlFileName = "dynamic_signature_definitions",
+    isDescribedByKDoc = false,
+)
+@AppFunctionBehaviorHints(
+    isReadOnly = true,
+    isDestructive = false,
+    isIdempotent = true,
+    isOpenWorld = false,
+)
+fun interface SearchNotesSignature {
+    suspend fun searchNotes(query: String): List&lt;Note&gt;
+}</code></pre>
+
+      <div class="callout"><p><strong>Hints are not a contract.</strong> The docs are explicit: they are advisory, the library and platform do not verify them against the implementation, and values and combinations are not validated. Callers should treat hints from untrusted apps as untrusted and never base security-critical decisions on them. Any policy, such as a confirmation prompt before a destructive call, is up to the caller.</p></div>
+
+      <h2>3. How to choose the values</h2>
+      <p>Since nothing enforces them, accuracy is on you. A practical way to set them for a notes app:</p>
+      <ul>
+        <li><code>searchNotes</code>: read-only, not destructive, idempotent, closed world.</li>
+        <li><code>createNote</code>: not read-only, not destructive (additive), not idempotent (a retry creates a duplicate unless you dedupe), closed world.</li>
+        <li><code>deleteNote</code>: not read-only, destructive, idempotent (deleting twice leaves the same state), closed world.</li>
+        <li><code>shareNote</code> to an external recipient: not read-only, open world.</li>
+      </ul>
+      <p>Be conservative. A wrongly "read-only" hint on a function that writes is worse than no hint, because a well-behaved agent may skip a confirmation it would otherwise show.</p>
+
+      <h2>4. executeAppFunction with AppInteractionSession</h2>
+      <p>The other API change is on the caller side: an <code>AppFunctionManager.executeAppFunction</code> overload that accepts an <code>AppInteractionSession</code>. The release notes give no more detail than that, so check the reference docs for the exact semantics before building on it. If you write agent or assistant clients, this is the entry point to watch.</p>
+
+      <h2>5. Bug fix worth knowing</h2>
+      <p>1.1.0-alpha01 fixes <code>AppFunctionManager#observeAppFunction</code> not emitting a <code>MetadataChanged</code> event when a package is uninstalled on API 36. If your agent keeps a cached function catalog from that flow, stale entries after an uninstall on API 36 were the symptom.</p>
+
+      <h2>6. Dependencies</h2>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.appfunctions:appfunctions:1.1.0-alpha01")
+    ksp("androidx.appfunctions:appfunctions-compiler:1.1.0-alpha01")
+    implementation("androidx.appfunctions:appfunctions-evaluation:1.1.0-alpha01")
+}</code></pre>
+      <p>Note the 1.1.0-alpha01 snippet lists an <code>appfunctions-evaluation</code> artifact; the 1.0.0 notes list <code>appfunctions-testing</code> instead. The release notes do not describe the evaluation artifact, so treat it as something to inspect rather than rely on.</p>
+
+      <h2>7. What to do now</h2>
+      <ol>
+        <li>Ship on 1.0.0 stable; stay off the alpha for production.</li>
+        <li>Try 1.1.0-alpha01 on a branch and annotate your functions with honest behavior hints, starting with the destructive ones.</li>
+        <li>Remember the hints are metadata for agents, not authorization. Keep real validation and user confirmation inside your own code for anything that deletes or sends data.</li>
+      </ol>
+
+      <div class="callout-green"><p>Behavior hints cost one annotation per function and give agents the signal they need to decide when to ask the user first. Declare them even though nobody enforces them.</p></div>
+
+      <p>Sources: AndroidX AppFunctions release notes and the AppFunctionBehaviorHints reference (developer.android.com), retrieved Dec 16, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('compose-material3-1-6-0-alpha-text-field-state-shared-axis-switch-drag');
+  </script>
+</body>
+</html>
