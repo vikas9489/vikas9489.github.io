@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 16 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>CameraX 1.8.0-alpha01: Ultra-High-Resolution Capture, Low Light Boost Effect, Audio Processors and 65 Fixes</title>
+      <link>https://bytevikas.com/blog/camerax-1-8-0-alpha01-ultra-high-res-low-light-boost-hdr-fixes.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/camerax-1-8-0-alpha01-ultra-high-res-low-light-boost-hdr-fixes.html</guid>
+      <pubDate>Thu, 17 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Camera</category>
+      <description>CameraX 1.8.0-alpha01 (Dec 16, 2026): CameraSelector.DEFAULT_ANY_CAMERA, ultra-high-resolution ImageCapture, Play Services LowLightBoostEffect, audio sample rate and AudioProcessor APIs, intrinsic zoom ratio, and fixes for HDR VideoCapture, PreviewView rotation and Ultra HDR gainmaps.</description>
+    </item>
     <item>
       <title>AppFunctions 1.0.0 Stable and 1.1.0-alpha01: Behavior Hints Map to MCP Tool Annotations</title>
       <link>https://bytevikas.com/blog/appfunctions-1-0-0-stable-behavior-hints-mcp-tool-annotations.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Wed, 18 Nov 2026 08:00:00 +0530</pubDate>
       <category>Libraries</category>
       <description>Google Play now measures DEX code optimization, and the keep rules your library bundles count against every app that ships it. Narrow rules, codegen over reflection, conditional rules for adapters, and why keepnames is not needed to read stack traces.</description>
-    </item>
-    <item>
-      <title>Compose Runtime 1.13.0-rc01: Read-Only computedStateOf, NaN Skipping Fix and the State Leak Fixes Worth Knowing</title>
-      <link>https://bytevikas.com/blog/compose-runtime-1-13-rc01-computedstateof-read-only-nan-skipping.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/compose-runtime-1-13-rc01-computedstateof-read-only-nan-skipping.html</guid>
-      <pubDate>Tue, 17 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Runtime</category>
-      <description>Compose Runtime 1.13.0-rc01 (Nov 4, 2026) needs Kotlin 2.2, makes the computedStateOf block read-only, fixes recomposition skipping for NaN and Dp.Unspecified, and closes ComputedState and movableContent leaks. What to check before upgrading.</description>
     </item>
   </channel>
 </rss>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CameraX 1.8.0-alpha01: Ultra-High-Resolution Capture, Low Light Boost Effect, Audio Processors and 65 Fixes — bytevikas</title>
+  <meta name="description" content="CameraX 1.8.0-alpha01 (Dec 16, 2026) adds CameraSelector.DEFAULT_ANY_CAMERA, ultra-high-resolution ImageCapture, a Play Services LowLightBoostEffect, audio sample rate and processor APIs, intrinsic zoom ratio, plus HDR, PreviewView and Ultra HDR fixes." />
+  <link rel="canonical" href="https://bytevikas.com/blog/camerax-1-8-0-alpha01-ultra-high-res-low-light-boost-hdr-fixes.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="CameraX 1.8.0-alpha01: Ultra-High-Resolution Capture, Low Light Boost Effect, Audio Processors and 65 Fixes — bytevikas" />
+  <meta property="og:description" content="CameraX 1.8.0-alpha01 (Dec 16, 2026) adds CameraSelector.DEFAULT_ANY_CAMERA, ultra-high-resolution ImageCapture, a Play Services LowLightBoostEffect, audio sample rate and processor APIs, intrinsic zoom ratio, plus HDR, PreviewView and Ultra HDR fixes." />
+  <meta property="og:url" content="https://bytevikas.com/blog/camerax-1-8-0-alpha01-ultra-high-res-low-light-boost-hdr-fixes.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="CameraX 1.8.0-alpha01: Ultra-High-Resolution Capture, Low Light Boost Effect, Audio Processors and 65 Fixes — bytevikas" />
+  <meta name="twitter:description" content="CameraX 1.8.0-alpha01 (Dec 16, 2026) adds CameraSelector.DEFAULT_ANY_CAMERA, ultra-high-resolution ImageCapture, a Play Services LowLightBoostEffect, audio sample rate and processor APIs, intrinsic zoom ratio, plus HDR, PreviewView and Ultra HDR fixes." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#ef4444;--accent-dim:rgba(239,68,68,.1);--accent-border:rgba(239,68,68,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(239,68,68,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.camera{color:#ef4444;}
+
+    .callout{
+      background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(239,68,68,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat camera">Camera</span>
+      <span class="post-date">Dec 17, 2026</span>
+      <span class="read-time">8 min read</span>
+    </div>
+
+    <h1>CameraX 1.8.0-alpha01: Ultra-High-Resolution Capture, Low Light Boost Effect, Audio Processors and 65 Fixes</h1>
+
+    <div class="post-body">
+      <p>On Dec 16, 2026 the CameraX team shipped <strong>1.8.0-alpha01</strong>. It is the first alpha after the 1.7.0 stable line, and the release notes list 7 API changes and 65 bug fixes. The API additions are modest but practical: a lens-agnostic camera selector, ultra-high-resolution still capture, a Play Services Low Light Boost effect, audio sample rate and audio processor controls, and an intrinsic zoom ratio for multi-camera phones. The fixes matter just as much if you ship video or HDR.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">7 API changes</div><div class="announce-lbl">selector, ultra-high-res, Low Light Boost, audio, zoom</div></div>
+        <div class="announce-card"><div class="announce-num">65 fixes</div><div class="announce-lbl">video, HDR, PreviewView, Ultra HDR, flash</div></div>
+        <div class="announce-card"><div class="announce-num">Alpha</div><div class="announce-lbl">released Dec 16, 2026, no dependency changes listed</div></div>
+      </div>
+
+      <h2>1. CameraSelector.DEFAULT_ANY_CAMERA</h2>
+      <p>A new constant that selects any available camera when you do not care about lens facing. It is useful on devices without a back camera, such as some tablets and desktop-class hardware, where <code>DEFAULT_BACK_CAMERA</code> would fail to bind. Related fix: <code>CameraController</code> now falls back from the back camera to the front camera or the first available one when the selected camera is unavailable (unless a <code>SessionConfig</code> is set), and no longer crashes on devices with no cameras.</p>
+<pre><code class="language-kotlin">val cameraProvider = ProcessCameraProvider.getInstance(context).await()
+
+cameraProvider.bindToLifecycle(
+    lifecycleOwner,
+    CameraSelector.DEFAULT_ANY_CAMERA,
+    preview,
+    imageCapture
+)</code></pre>
+
+      <h2>2. Ultra-high-resolution sensor capture</h2>
+      <p>For sensors that expose a maximum-resolution mode, <code>ImageCapture</code> can now opt in directly. The four API additions are <code>ImageCapture.Builder#setUltraHighResolutionSensorEnabled(boolean)</code>, <code>ImageCapture#isUltraHighResolutionSensorEnabled()</code>, <code>ImageCaptureScope#isUltraHighResolutionSensorEnabled</code> (for the Compose scope) and <code>ImageCaptureCapabilities#isUltraHighResolutionSensorSupported()</code>.</p>
+<pre><code class="language-kotlin">val imageCapture = ImageCapture.Builder()
+    .setUltraHighResolutionSensorEnabled(true)
+    .build()</code></pre>
+      <p>Check <code>ImageCaptureCapabilities#isUltraHighResolutionSensorSupported()</code> first and only enable it where it returns true. I did not verify how to obtain the capabilities object, so look that up in the API reference before wiring it in.</p>
+
+      <h2>3. Play Services Low Light Boost effect</h2>
+      <p>The <code>camera-effects-play-services</code> artifact adds <code>LowLightBoostEffect</code>. It works on <code>Preview</code> and <code>VideoCapture</code>, and on <code>ImageCapture</code> when that is bound together with <code>Preview</code> or <code>VideoCapture</code>. The effect exposes <code>isLowLightBoostEnabled</code>, <code>status</code>, <code>error</code>, a <code>LowLightBoostEffect.Listener</code>, and a suspending <code>observe</code> function. Failures surface as <code>LowLightBoostException</code> with <code>ERROR_*</code> codes.</p>
+      <p>A related fix: Low Light Boost could not be enabled for <code>Preview</code> with preview stabilization on some devices, and <code>LowLightBoostState</code> now reports OFF when the camera cannot enable it. Build your UI off that state rather than assuming the boost took effect.</p>
+
+      <h2>4. Audio: sample rate and processors</h2>
+      <p>Two additions on the recording side:</p>
+      <ul>
+        <li><code>Recorder.Builder.setTargetAudioSampleRate()</code> and <code>Recorder.getTargetAudioSampleRate()</code>. If the device or audio codec does not support the requested rate, a supported one is used instead.</li>
+        <li><code>Recorder.Builder.setAudioProcessors</code> with <code>AudioProcessor</code> and <code>PassthroughAudioProcessor</code>, to process or inspect raw PCM audio before encoding. This requires opting in to <code>@ExperimentalAudioApi</code>.</li>
+      </ul>
+      <p>The release notes do not say more than that, so treat the processor API as a starting point for things like level metering or noise gating, and read the reference for the exact interface before implementing one.</p>
+
+      <h2>5. Repeating stream control and intrinsic zoom</h2>
+      <p><code>CameraXConfig.Builder.setRepeatingStreamForced</code> and <code>CameraXConfig.isRepeatingStreamForced</code> control whether CameraX adds an internal repeating stream when no repeating use case is bound, for example when you bind only <code>ImageCapture</code>. And <code>ZoomState.getActiveIntrinsicZoomRatio</code> returns the intrinsic zoom ratio of the active physical lens on logical multi-camera devices, which helps when you show a "0.5x / 1x / 3x" lens indicator that should follow the lens actually in use.</p>
+
+      <div class="callout"><p><strong>Alpha caveat:</strong> this is an alpha. Pin the version, keep it out of release branches unless you are testing, and do not depend on API shapes staying stable. The release notes list no dependency version changes.</p></div>
+
+      <h2>6. Fixes worth reading if you record video</h2>
+      <ul>
+        <li><strong>Audio/video sync:</strong> audio played about 43 ms behind video with the platform AAC encoder, and audio-video timestamp drift on pause/resume on the Pixel 10 series is fixed.</li>
+        <li><strong>Leaks:</strong> an <code>AudioRecord</code> leak after the first recording on Android 10+, and a native thread leak per bind when unbinding <code>VideoCapture</code>.</li>
+        <li><strong>Crashes:</strong> <code>AssertionError</code> when a persistent recording was stopped during camera rebinding, and another when a new recording started while the previous one was stopping.</li>
+        <li><strong>Executor shutdown:</strong> <code>RejectedExecutionException</code> when the <code>Recorder.Builder.setExecutor()</code> executor shut down while the encoder was active.</li>
+        <li><strong>60 FPS:</strong> 60 FPS <code>VideoCapture</code> without <code>Preview</code> could clamp to 30 FPS on some devices.</li>
+        <li><strong>Effects:</strong> an effect targeting only <code>Preview</code> was also applied to recorded video when the two shared a stream.</li>
+        <li><strong>Output options:</strong> recording with <code>MediaStoreOutputOptions</code> failed with <code>ERROR_INVALID_OUTPUT_OPTIONS</code> when the target media folder no longer existed.</li>
+      </ul>
+
+      <h2>7. HDR and dynamic range behavior changes</h2>
+      <p>Several of these change what binds successfully, so test them:</p>
+      <ul>
+        <li><code>VideoCapture</code> now fails to bind with <code>IllegalArgumentException</code> when the requested dynamic range is not in <code>VideoCapabilities.getSupportedDynamicRanges()</code>, including an HDR-only MIME type used with the default SDR range.</li>
+        <li>A partially specified range such as <code>DynamicRange.HDR_UNSPECIFIED_10_BIT</code> resolves only to one the <code>VideoOutput</code> supports.</li>
+        <li><code>Recorder.getVideoCapabilities()</code> with <code>VIDEO_CAPABILITIES_SOURCE_CODEC_CAPABILITIES</code> reports HDR10, HDR10+ and 10-bit Dolby Vision when the camera and a hardware encoder support them. HLG10 is no longer reported without a hardware encoder.</li>
+        <li><code>Recorder.getSupportedVideoMimeTypes()</code> now returns only MIME types backed by a hardware encoder, and setting a software-only MIME type through <code>setVideoMimeType()</code> fails binding with <code>IllegalArgumentException</code>. The notes also list a separate entry that adds AVC when only a software AVC encoder exists. Those two entries look contradictory, so verify the shipped behavior on your devices.</li>
+      </ul>
+<pre><code class="language-kotlin">val wanted = DynamicRange.HLG_10_BIT
+val range = if (wanted in videoCapabilities.supportedDynamicRanges) wanted
+            else DynamicRange.SDR  // avoids IllegalArgumentException at bind time
+
+val videoCapture = VideoCapture.Builder(recorder)
+    .setDynamicRange(range)
+    .build()</code></pre>
+      <p>The snippet is a pattern sketch of the check the new bind-time exception implies. Here <code>videoCapabilities</code> is the <code>VideoCapabilities</code> for your camera; confirm how you obtain it against the API reference.</p>
+      <p>Device-specific HDR fixes in the same release include solid green HLG10 video with stabilization on Samsung Snapdragon 8 Gen 2 devices (S23 Ultra, Z Flip5, Z Fold5), HDR recording failure on Galaxy Z Fold8, over-saturated Dolby Vision on Xiaomi 17 Pro Max, and HLG10 with video stabilization and UHD on the Galaxy S26 series, which is now reported as unsupported.</p>
+
+      <h2>8. PreviewView and CameraXViewfinder</h2>
+      <p>This release contains a large block of preview fixes, mostly around rotation and stream sharing:</p>
+      <ul>
+        <li><code>CameraXViewfinder</code> now always orients the preview upright relative to the display, regardless of <code>Preview</code> target rotation. To rotate the viewfinder UI, apply a Compose rotation modifier in <code>ImplementationMode.EMBEDDED</code>. On API below 29, pre-applied streams fall back to <code>EMBEDDED</code>.</li>
+        <li><code>PreviewView.getBitmap()</code> returned a blank bitmap when <code>PixelCopy</code> took longer than 100 ms in <code>PERFORMANCE</code> mode.</li>
+        <li><code>PreviewView</code> in <code>PERFORMANCE</code> mode threw <code>IllegalArgumentException</code> with Camera2 Extensions on Android 13, and showed a stretched or sideways preview with a <code>CameraEffect</code> or stream sharing. On API below 29 it now uses <code>TextureView</code> in those cases.</li>
+        <li><code>CameraXViewfinder</code> emitted <code>FocusState.FAILED</code> when tap-to-focus was cancelled by composable disposal or by disabling <code>isTapToFocusEnabled</code>; that no longer happens.</li>
+      </ul>
+      <p>If you worked around rotation bugs in your own code, re-test and remove the workaround, since the new always-upright behavior can double-rotate a manual fix.</p>
+
+      <h2>9. Image capture, analysis and flash</h2>
+      <ul>
+        <li>Ultra HDR (<code>JPEG_R</code>) files saved to <code>File</code>, <code>Uri</code> or <code>OutputStream</code> could lose their gainmap or carry an outdated primary image size in MPF metadata. On <code>LargeJpegImageQuirk</code> devices (for example Galaxy S22 and A52) the gainmap was truncated, so the file decoded as plain SDR.</li>
+        <li><code>ImageAnalysis</code> could leak processed images or break single-frame serialization after silent executor drops or duplicate <code>ImageProxy.close()</code> calls, surfacing as <code>IllegalStateException: maxImages (4) has already been acquired</code>. It could also stop receiving frames on certain Android 16 devices after rebinding or switching cameras.</li>
+        <li>Photo capture with flash could use outdated flash settings and fail or time out, including with torch-as-flash, screen flash or Low Light Boost. <code>CameraControl.enableTorch()</code> could hang when the HAL does not report the requested <code>FLASH_MODE</code>.</li>
+        <li>DNG files from consecutive RAW captures with the same bound <code>ImageCapture</code> carried the first capture's metadata (timestamp, exposure time, ISO, white balance). This was an external contribution.</li>
+        <li>Pending <code>startFocusAndMetering</code> and <code>cancelFocusAndMetering</code> futures now cancel with <code>OperationCanceledException</code> when use cases are unbound or the camera closes, so make sure your callbacks handle cancellation.</li>
+      </ul>
+
+      <h2>10. Concurrent cameras, extensions and build changes</h2>
+      <ul>
+        <li>On the OPPO Find N3 Flip (PHT110), <code>ProcessCameraProvider.getAvailableConcurrentCameraInfos()</code> now returns an empty list. Gate concurrent binding on that list, because <code>bindToLifecycle(List&lt;SingleCameraConfig&gt;)</code> throws <code>IllegalArgumentException</code> for unsupported combinations.</li>
+        <li><code>CameraInfo.isSessionConfigSupported()</code> and <code>getSupportedFrameRateRanges(SessionConfig)</code> now account for extension modes and no longer reset the extension state of a bound camera.</li>
+        <li>The notes also mention support for querying and enabling hidden vendor-defined custom extension modes that are not standard <code>ExtensionMode</code> values.</li>
+        <li>The bundled native library is renamed to <code>libcamerax_image_processing_util_jni.so</code> to fix an <code>UnsatisfiedLinkError</code> on devices with a conflicting <code>/system</code> library, and the native libraries are aligned for 16 KB page sizes.</li>
+        <li><code>com.google.guava:guava</code> and <code>kotlinx-coroutines-guava</code> were removed from <code>camera-compose</code>, fixing R8 missing-class errors for <code>j2objc-annotations</code> in minified release builds. If your app relied on Guava arriving transitively through that artifact, add it explicitly.</li>
+        <li>On Android 9 with Do Not Disturb enabled, an initialization crash is replaced by a <code>CameraUnavailableException</code> with <code>CAMERA_UNAVAILABLE_DO_NOT_DISTURB</code>.</li>
+      </ul>
+
+      <h2>Dependencies</h2>
+<pre><code class="language-kotlin">dependencies {
+    val camerax_version = "1.8.0-alpha01"
+    implementation("androidx.camera:camera-core:${camerax_version}")
+    implementation("androidx.camera:camera-camera2:${camerax_version}")
+    implementation("androidx.camera:camera-lifecycle:${camerax_version}")
+    implementation("androidx.camera:camera-video:${camerax_version}")
+    implementation("androidx.camera:camera-view:${camerax_version}")
+    implementation("androidx.camera:camera-compose:${camerax_version}")
+}</code></pre>
+
+      <h2>Should you try it?</h2>
+      <ol>
+        <li>Run it on a test branch if you record HDR or 60 FPS video: the bind-time <code>IllegalArgumentException</code> checks can surface latent configuration bugs.</li>
+        <li>Re-test any rotation workarounds for <code>PreviewView</code> and <code>CameraXViewfinder</code>.</li>
+        <li>Check that nothing in your app depended on Guava coming in through <code>camera-compose</code>.</li>
+        <li>Stay on 1.7.0 stable for production until a 1.8 beta arrives.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: the stable baseline is covered in <a href="camerax-1-7-0-stable-camera2interop-v2-kotlin-dsl.html">CameraX 1.7.0 stable</a>, and a real-world capture pipeline in <a href="smileid-camerax-resolutionselector-identity-verification.html">the SmileID CameraX case study</a>.</p></div>
+
+      <p>Source: AndroidX CameraX release notes (1.8.0-alpha01) and the AndroidX Dec 16, 2026 release listing, retrieved Dec 17, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('camerax-1-8-0-alpha01-ultra-high-res-low-light-boost-hdr-fixes');
+  </script>
+</body>
+</html>
