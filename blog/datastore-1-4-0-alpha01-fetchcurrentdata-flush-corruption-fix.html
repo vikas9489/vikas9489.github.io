@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataStore 1.4.0-alpha01: fetchCurrentData() for One-Shot Reads and a Power-Loss Corruption Fix — bytevikas</title>
+  <meta name="description" content="DataStore 1.4.0-alpha01 (Dec 16, 2026) adds DataStore.fetchCurrentData() for one-time reads without Flow, and fixes zero-filled or truncated files after abrupt power loss when a serializer does not flush its sink." />
+  <link rel="canonical" href="https://bytevikas.com/blog/datastore-1-4-0-alpha01-fetchcurrentdata-flush-corruption-fix.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="DataStore 1.4.0-alpha01: fetchCurrentData() for One-Shot Reads and a Power-Loss Corruption Fix — bytevikas" />
+  <meta property="og:description" content="DataStore 1.4.0-alpha01 (Dec 16, 2026) adds DataStore.fetchCurrentData() for one-time reads without Flow, and fixes zero-filled or truncated files after abrupt power loss when a serializer does not flush its sink." />
+  <meta property="og:url" content="https://bytevikas.com/blog/datastore-1-4-0-alpha01-fetchcurrentdata-flush-corruption-fix.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="DataStore 1.4.0-alpha01: fetchCurrentData() for One-Shot Reads and a Power-Loss Corruption Fix — bytevikas" />
+  <meta name="twitter:description" content="DataStore 1.4.0-alpha01 (Dec 16, 2026) adds DataStore.fetchCurrentData() for one-time reads without Flow, and fixes zero-filled or truncated files after abrupt power loss when a serializer does not flush its sink." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#7dd3fc;--accent-dim:rgba(125,211,252,.1);--accent-border:rgba(125,211,252,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(125,211,252,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.storage{color:#7dd3fc;}
+
+    .callout{
+      background:rgba(125,211,252,.06);border:1px solid rgba(125,211,252,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(125,211,252,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat storage">Storage</span>
+      <span class="post-date">Dec 18, 2026</span>
+      <span class="read-time">5 min read</span>
+    </div>
+
+    <h1>DataStore 1.4.0-alpha01: fetchCurrentData() for One-Shot Reads and a Power-Loss Corruption Fix</h1>
+
+    <div class="post-body">
+      <p>On Dec 16, 2026 the AndroidX team shipped <strong>DataStore 1.4.0-alpha01</strong>, the first alpha after 1.3.0 stable (Oct 21, 2026). The release notes are short: one API addition and one bug fix. Both are worth knowing about, because the API removes a common Flow workaround and the fix addresses real data loss risk.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1 new API</div><div class="announce-lbl">DataStore.fetchCurrentData()</div></div>
+        <div class="announce-card"><div class="announce-num">1 fix</div><div class="announce-lbl">corrupt files after abrupt power loss</div></div>
+        <div class="announce-card"><div class="announce-num">Alpha</div><div class="announce-lbl">Dec 16, 2026, on top of 1.3.0 stable</div></div>
+      </div>
+
+      <h2>1. fetchCurrentData(): a one-shot read without Flow</h2>
+      <p>Until now, reading a single value meant going through <code>data</code>, a <code>Flow</code>, usually with <code>first()</code>. The new function on the <code>DataStore</code> interface is a suspending call that returns the latest durably persisted state directly:</p>
+<pre><code class="language-kotlin">suspend fun fetchCurrentData(): T</code></pre>
+      <p>Per the API reference, it provides efficient, cached (when possible) access to the latest persisted state. It always either returns a value or throws an exception hit while reading from disk, and calling it again after a failure attempts the read again. The reference lists <code>IOException</code> as the documented failure.</p>
+      <p>The reference is explicit about when not to use it: it is for one-time reads only. If you need to observe changes over time, keep collecting <code>data</code>. The reference for <code>data</code> also says not to layer your own cache on top of it, and points to <code>fetchCurrentData()</code> for a single snapshot, so this is the intended replacement for hand-rolled "last known value" caches.</p>
+<pre><code class="language-kotlin">class OnboardingGate(private val store: DataStore&lt;Preferences&gt;) {
+    private val seen = booleanPreferencesKey("onboarding_seen")
+
+    // one-time read at a decision point, no Flow plumbing
+    suspend fun shouldShow(): Boolean =
+        !(store.fetchCurrentData()[seen] ?: false)
+}
+
+// Before (1.3.x):
+// val prefs = store.data.first()</code></pre>
+      <p>Keep <code>data.collect</code> for screens that must react to later writes. Use <code>fetchCurrentData()</code> for things like startup decisions, worker inputs and one-off checks. I did not find a documented performance comparison against <code>data.first()</code>, so I would not promise a speedup; the stated benefit is simpler access for people who do not need Flow.</p>
+
+      <div class="callout"><p><strong>Alpha caveat:</strong> this is an alpha API in a 1.4 alpha. Pin the version and expect the shape to be able to change before beta.</p></div>
+
+      <h2>2. The flush fix: no more zero-filled files after power loss</h2>
+      <p>The bug fix is the more important half of the release. Per the notes, DataStore files written by serializers that do <strong>not explicitly flush their sink</strong> could be left zero-filled (when the file was under 8 KiB) or missing trailing bytes (up to 8 KiB on larger files) after an abrupt power loss. The visible symptom was a <code>CorruptionException</code> the next time the file was read.</p>
+      <p>This is fixed on the DataStore side in 1.4.0-alpha01, so a custom <code>Serializer</code> that forgot to flush no longer leaves your users with an unreadable file. The notes link this to issue b/346197747.</p>
+      <p>Even with the fix, a serializer that flushes explicitly is the safer contract. A sketch of the pattern for a custom serializer:</p>
+<pre><code class="language-kotlin">override suspend fun writeTo(t: Settings, output: OutputStream) {
+    output.write(encode(t))
+    output.flush()   // do not rely on the caller to flush for you
+}</code></pre>
+      <p>The snippet shows the pattern only; <code>Settings</code> and <code>encode</code> are placeholders for your own model and encoding. If you ship a custom serializer on 1.3.x or earlier, add the flush yourself rather than waiting for the alpha to reach stable.</p>
+
+      <h2>3. If you already handle CorruptionException</h2>
+      <p>Keep your <code>corruptionHandler</code>. The fix reduces one cause of corruption, not every cause. 1.3.0 also made <code>ReThrowCorruptionHandler</code> public and added the underlying file path to <code>CorruptionException</code> messages, which helps when you debug a parse failure from crash reports.</p>
+
+      <h2>Dependencies</h2>
+<pre><code class="language-kotlin">dependencies {
+    val datastore_version = "1.4.0-alpha01"
+    implementation("androidx.datastore:datastore:${datastore_version}")
+    implementation("androidx.datastore:datastore-preferences:${datastore_version}")
+}</code></pre>
+
+      <h2>Should you try it?</h2>
+      <ol>
+        <li>If you have custom serializers, audit them for an explicit flush now, regardless of version.</li>
+        <li>Replace <code>data.first()</code> call sites that are genuine one-time reads with <code>fetchCurrentData()</code> on a test branch.</li>
+        <li>Stay on 1.3.0 stable for production until 1.4 reaches beta.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: the 1.3 feature set (Tink encryption, <code>DataStore.Builder</code>, web storage) is covered in <a href="datastore-1-3-encryption-kmp-builder-api.html">DataStore 1.3 encryption and the KMP builder API</a>.</p></div>
+
+      <p>Source: AndroidX DataStore release notes (1.4.0-alpha01, 1.3.0), the DataStore API reference and the AndroidX Dec 16, 2026 release listing, retrieved Dec 18, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('datastore-1-4-0-alpha01-fetchcurrentdata-flush-corruption-fix');
+  </script>
+</body>
+</html>
