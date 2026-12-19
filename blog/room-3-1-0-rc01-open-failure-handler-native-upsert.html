@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Room 3.1.0-rc01: OpenFailureHandler, Native Upsert on SQLite 3.24+ and Eight Fixes Worth Reading — bytevikas</title>
+  <meta name="description" content="Room 3.1.0-rc01 (Dec 18, 2026) adds RoomDatabase.Builder.setOpenFailureHandler, switches @Upsert to native INSERT ... ON CONFLICT on SQLite 3.24+ (with a behavior change on secondary UNIQUE indices), and fixes @Relation, invalidation and statement-cache bugs." />
+  <link rel="canonical" href="https://bytevikas.com/blog/room-3-1-0-rc01-open-failure-handler-native-upsert.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Room 3.1.0-rc01: OpenFailureHandler, Native Upsert on SQLite 3.24+ and Eight Fixes Worth Reading — bytevikas" />
+  <meta property="og:description" content="Room 3.1.0-rc01 (Dec 18, 2026) adds RoomDatabase.Builder.setOpenFailureHandler, switches @Upsert to native INSERT ... ON CONFLICT on SQLite 3.24+ (with a behavior change on secondary UNIQUE indices), and fixes @Relation, invalidation and statement-cache bugs." />
+  <meta property="og:url" content="https://bytevikas.com/blog/room-3-1-0-rc01-open-failure-handler-native-upsert.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Room 3.1.0-rc01: OpenFailureHandler, Native Upsert on SQLite 3.24+ and Eight Fixes Worth Reading — bytevikas" />
+  <meta name="twitter:description" content="Room 3.1.0-rc01 (Dec 18, 2026) adds RoomDatabase.Builder.setOpenFailureHandler, switches @Upsert to native INSERT ... ON CONFLICT on SQLite 3.24+ (with a behavior change on secondary UNIQUE indices), and fixes @Relation, invalidation and statement-cache bugs." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#c77dff;--accent-dim:rgba(199,125,255,.1);--accent-border:rgba(199,125,255,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(199,125,255,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.room{color:#c77dff;}
+
+    .callout{
+      background:rgba(199,125,255,.06);border:1px solid rgba(199,125,255,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(199,125,255,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat room">Room</span>
+      <span class="post-date">Dec 19, 2026</span>
+      <span class="read-time">6 min read</span>
+    </div>
+
+    <h1>Room 3.1.0-rc01: OpenFailureHandler, Native Upsert on SQLite 3.24+ and Eight Fixes Worth Reading</h1>
+
+    <div class="post-body">
+      <p>On Dec 18, 2026 the AndroidX team shipped <strong>Room 3.1.0-rc01</strong> (<code>androidx.room3:room3-*</code>), the first release candidate of the 3.1 line. Stable is still <strong>3.0.3</strong>. The 3.1 alphas (Sep 9, Oct 21 and Nov 18) are covered in <a href="room-3-1-0-alpha-dao-return-type-converters-recovery-statement-cache.html">my earlier Room 3.1 post</a>; this one is about what the release candidate adds on top: one new API and a set of fixes that change runtime behavior.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1 new API</div><div class="announce-lbl">OpenFailureHandler + setOpenFailureHandler</div></div>
+        <div class="announce-card"><div class="announce-num">Native upsert</div><div class="announce-lbl">SQLite 3.24.0+ uses INSERT ... ON CONFLICT</div></div>
+        <div class="announce-card"><div class="announce-num">RC</div><div class="announce-lbl">Dec 18, 2026, SQLite 2.8.0-rc01 underneath</div></div>
+      </div>
+
+      <h2>1. OpenFailureHandler: a hook for failed database opens</h2>
+      <p>The one API change in rc01 is <code>OpenFailureHandler</code> together with <code>RoomDatabase.Builder.setOpenFailureHandler</code>, described in the notes as a way to handle <strong>initial database open and configuration failures</strong>. The release notes do not spell out the interface's method signatures, so I will not guess them here; check the API reference for the exact shape before wiring it in. What the notes do establish is the placement: it is a builder option, alongside the recovery option from alpha03.</p>
+      <p>That alpha03 option is <code>allowDataLossOnRecovery()</code>, which lets Room recover from open and corruption failures by accepting data loss. The new handler is the complementary piece: instead of only choosing recover-or-crash up front, you get a place to react when the open fails. A typical builder now looks like this (the handler instance is a placeholder for your own implementation):</p>
+<pre><code class="language-kotlin">val db = Room.databaseBuilder&lt;AppDatabase&gt;(context, name = "app.db")
+    .setDriver(BundledSQLiteDriver())
+    .setOpenFailureHandler(myOpenFailureHandler) // your OpenFailureHandler
+    .build()</code></pre>
+      <p>Log and report these failures. A database that fails to open on first launch after an update is exactly the kind of crash you want grouped and counted rather than lost in a generic stack trace.</p>
+
+      <h2>2. @Upsert now uses native ON CONFLICT on SQLite 3.24.0+</h2>
+      <p>This is the change most likely to affect behavior. On SQLite 3.24.0 and newer (the notes name Android API 30+ and <code>BundledSQLiteDriver</code>), generated <code>@Upsert</code> DAO functions use native <code>INSERT ... ON CONFLICT</code> statements instead of the earlier constraint-exception fallback: <code>ON CONFLICT DO UPDATE</code> for non-returning functions and <code>ON CONFLICT DO NOTHING</code> for functions that return a row ID.</p>
+      <div class="callout"><p><strong>Behavior change:</strong> on SQLite 3.24.0+, an <code>@Upsert</code> conflict on a <em>secondary</em> <code>UNIQUE</code> index with a <em>new primary key</em> now throws <code>SQLiteException</code>. Previously it was ignored or returned <code>-1</code>. Check any entity that has a unique index besides its primary key.</p></div>
+<pre><code class="language-kotlin">@Entity(indices = [Index(value = ["email"], unique = true)])
+data class User(
+    @PrimaryKey val id: Long,
+    val email: String,
+)
+
+@Dao
+interface UserDao {
+    @Upsert
+    suspend fun save(user: User): Long
+}
+
+// save(User(id = 2, email = "a@x.com")) when id 1 already owns that email:
+// rc01 on SQLite 3.24+ throws SQLiteException instead of returning -1</code></pre>
+      <p>If your code relied on the silent <code>-1</code>, wrap the call and decide explicitly what a duplicate email means for your app.</p>
+
+      <h2>3. Fixes that change what your queries return</h2>
+      <ul>
+        <li><strong><code>@Relation</code> with <code>ColumnInfo.NOCASE</code>:</strong> related rows were dropped when the key column used NOCASE collation and stored values differed in ASCII case. That is fixed.</li>
+        <li><strong>Large relation queries:</strong> a <code>ConcurrentModificationException</code> on Kotlin/Native and Kotlin/Wasm when querying more than 999 parent rows with a non-collection <code>@Relation</code> is fixed.</li>
+        <li><strong>Statement cache:</strong> cached prepared statements could be evicted and closed while still in use, for example in DAO queries with many <code>@Relation</code> chunks. Also fixed: <code>ConnectionPoolImpl</code> cached statements now clear bindings before resetting when a connection is released.</li>
+        <li><strong>Multi-instance invalidation:</strong> writes made right after opening a database could fail to broadcast table invalidations to other instances. If you use multi-instance invalidation across processes, this race is closed.</li>
+        <li><strong><code>AutoCloser</code>:</strong> idle-boundary transitions, auto-closing and explicit closing are now synchronized to prevent races during concurrent access.</li>
+      </ul>
+
+      <h2>4. Auto-migrations that add an index</h2>
+      <p>Auto-migrations that add an index to an existing table now create the index directly instead of recreating the table. The notes give no timing numbers, but the effect is easy to reason about: no copy of the table's rows just to add an index, which matters for large tables on low-end devices.</p>
+
+      <h2>5. SQLite 2.8.0-rc01 underneath</h2>
+      <p>Room3 now depends on prebuilt <code>androidx.sqlite</code> 2.8.0-rc01 artifacts. That SQLite release candidate has "no significant changes since 2.8.0-alpha04". Across the 2.8 line the notes list a Kotlin 2.2 target (alpha03) and the removal of the <code>watchosArm32</code> target because Kotlin 2.5 no longer supports it (alpha04).</p>
+
+      <h2>Dependencies</h2>
+<pre><code class="language-kotlin">dependencies {
+    val room_version = "3.1.0-rc01"
+    implementation("androidx.room3:room3-runtime:$room_version")
+    ksp("androidx.room3:room3-compiler:$room_version")
+}</code></pre>
+
+      <h2>Should you try it?</h2>
+      <ol>
+        <li>Grep your entities for <code>unique = true</code> indices that coexist with an <code>@Upsert</code> DAO, and add tests for duplicate-key behavior on an API 30+ emulator.</li>
+        <li>Add an open-failure path to your crash reporting before the stable release, and decide deliberately whether data loss is ever acceptable for your database.</li>
+        <li>Stay on 3.0.3 for production until 3.1.0 stable lands; rc01 means the API surface should be settled, but it is still a candidate.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: the KSP-only 3.0 migration is in <a href="room-3-0-ksp-only-breaking-changes.html">Room 3.0 breaking changes</a>.</p></div>
+
+      <p>Source: AndroidX Room3 and SQLite release notes (3.1.0-rc01, 3.1.0-alpha01 to alpha04, 2.8.0-rc01) and the AndroidX Dec 18, 2026 release listing, retrieved Dec 19, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('room-3-1-0-rc01-open-failure-handler-native-upsert');
+  </script>
+</body>
+</html>
