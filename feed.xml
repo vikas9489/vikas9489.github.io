@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 19 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Lifecycle 2.12.0-rc01 and SavedState 1.6.0-rc01: A New Default Root Key, a SparseArray Fix and What Changed Since alpha06</title>
+      <link>https://bytevikas.com/blog/lifecycle-2-12-0-rc01-savedstate-1-6-0-rc01-root-key-sparsearray-fix.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/lifecycle-2-12-0-rc01-savedstate-1-6-0-rc01-root-key-sparsearray-fix.html</guid>
+      <pubDate>Sun, 20 Dec 2026 08:00:00 +0530</pubDate>
+      <category>SavedState</category>
+      <description>Lifecycle 2.12.0-rc01 and SavedState 1.6.0-rc01 (Dec 16, 2026): the default root key for non-structured SavedState serialization changes from "" to "value", SavedStateHandle no longer throws when saving SparseArray values, plus the alpha07 SavedStateContainer accessor rename.</description>
+    </item>
     <item>
       <title>Room 3.1.0-rc01: OpenFailureHandler, Native Upsert on SQLite 3.24+ and Eight Fixes Worth Reading</title>
       <link>https://bytevikas.com/blog/room-3-1-0-rc01-open-failure-handler-native-upsert.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Sat, 21 Nov 2026 08:00:00 +0530</pubDate>
       <category>Security</category>
       <description>Android developer verification expands globally from January 2027 with seven distributors. What changed since the Sep 30 launch in four countries, limited distribution accounts at 50 devices, and how to automate package registration checks in CI with the Developer ID Status API and Developer Console API.</description>
-    </item>
-    <item>
-      <title>Compose 1.13.0 Stable and 1.14.0-alpha01: What Actually Changed, What Breaks, and What to Adopt First</title>
-      <link>https://bytevikas.com/blog/compose-1-13-0-stable-1-14-alpha01-what-to-adopt.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/compose-1-13-0-stable-1-14-alpha01-what-to-adopt.html</guid>
-      <pubDate>Fri, 20 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Compose</category>
-      <description>Compose 1.13.0 went stable on Nov 18, 2026 alongside Material3 1.5.0 and 1.14.0-alpha01. The cumulative breaking changes since 1.12, the TextFieldState migration, Modifier.border and LazyLayoutCacheWindow changes, and what the first 1.14 alpha adds: lighting modifiers, BorderRenderer, DrawAnnotation.</description>
     </item>
   </channel>
 </rss>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lifecycle 2.12.0-rc01 and SavedState 1.6.0-rc01: A New Default Root Key, a SparseArray Fix and What Changed Since alpha06 — bytevikas</title>
+  <meta name="description" content="Lifecycle 2.12.0-rc01 and SavedState 1.6.0-rc01 (Dec 16, 2026): the default root key for non-structured SavedState serialization changes from "" to "value", SavedStateHandle no longer throws when saving SparseArray values, plus the alpha07 SavedStateContainer accessor rename." />
+  <link rel="canonical" href="https://bytevikas.com/blog/lifecycle-2-12-0-rc01-savedstate-1-6-0-rc01-root-key-sparsearray-fix.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Lifecycle 2.12.0-rc01 and SavedState 1.6.0-rc01: A New Default Root Key, a SparseArray Fix and What Changed Since alpha06 — bytevikas" />
+  <meta property="og:description" content="Lifecycle 2.12.0-rc01 and SavedState 1.6.0-rc01 (Dec 16, 2026): the default root key for non-structured SavedState serialization changes from "" to "value", SavedStateHandle no longer throws when saving SparseArray values, plus the alpha07 SavedStateContainer accessor rename." />
+  <meta property="og:url" content="https://bytevikas.com/blog/lifecycle-2-12-0-rc01-savedstate-1-6-0-rc01-root-key-sparsearray-fix.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Lifecycle 2.12.0-rc01 and SavedState 1.6.0-rc01: A New Default Root Key, a SparseArray Fix and What Changed Since alpha06 — bytevikas" />
+  <meta name="twitter:description" content="Lifecycle 2.12.0-rc01 and SavedState 1.6.0-rc01 (Dec 16, 2026): the default root key for non-structured SavedState serialization changes from "" to "value", SavedStateHandle no longer throws when saving SparseArray values, plus the alpha07 SavedStateContainer accessor rename." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#bc6c25;--accent-dim:rgba(188,108,37,.1);--accent-border:rgba(188,108,37,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(188,108,37,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.savedstate{color:#bc6c25;}
+
+    .callout{
+      background:rgba(188,108,37,.06);border:1px solid rgba(188,108,37,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(188,108,37,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat savedstate">SavedState</span>
+      <span class="post-date">Dec 20, 2026</span>
+      <span class="read-time">5 min read</span>
+    </div>
+
+    <h1>Lifecycle 2.12.0-rc01 and SavedState 1.6.0-rc01: A New Default Root Key, a SparseArray Fix and What Changed Since alpha06</h1>
+
+    <div class="post-body">
+      <p>On Dec 16, 2026 the AndroidX team shipped release candidates for both <strong>Lifecycle 2.12.0-rc01</strong> and <strong>SavedState 1.6.0-rc01</strong>. The big API work (SavedStateContainer, SavedStateProvider and SavedStateRestorer) landed in the alphas and is covered in <a href="savedstate-1-6-lifecycle-2-12-savedstatecontainer-provider-restorer.html">the earlier SavedState 1.6 and Lifecycle 2.12 post</a>. This one covers what is new since: alpha07 on Dec 2 and the two rc01 releases.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">"" to "value"</div><div class="announce-lbl">New default root key for non-structured SavedState serialization</div></div>
+        <div class="announce-card"><div class="announce-num">SparseArray</div><div class="announce-lbl">SavedStateHandle save crash fixed</div></div>
+        <div class="announce-card"><div class="announce-num">RC</div><div class="announce-lbl">Both libraries, Dec 16, 2026</div></div>
+      </div>
+
+      <h2>1. SavedState 1.6.0-rc01: the default root key is now "value"</h2>
+      <p>The one behavior change in SavedState rc01: when you serialize a non-structured root value (a primitive or other value that is not a class with named properties) into a <code>SavedState</code>, the default root key changes from the empty string <code>""</code> to <code>"value"</code>. The notes say this aligns with <code>kotlinx.serialization</code> conventions and makes the result easier to debug.</p>
+      <div class="callout"><p><strong>Why it matters:</strong> if anything reads a serialized root value back by its literal key, or you have persisted a <code>SavedState</code> produced by an earlier 1.6 alpha, the key it was stored under has changed. The release notes do not describe a migration path, so treat saved state written by alphas as disposable.</p></div>
+      <p>The accompanying fix removes a collision: a property annotated <code>@SerialName("")</code> used to clash with the root, because the root was identified by an empty key. rc01 tracks the root explicitly instead of relying on that empty key, so both can coexist.</p>
+<pre><code class="language-kotlin">@Serializable
+data class Draft(
+    @SerialName("") val text: String, // no longer collides with the root entry
+    val cursor: Int,
+)</code></pre>
+      <p>Most apps will never see this, since the common path is a structured <code>@Serializable</code> class. It bites if you wrote custom reading code against the raw <code>SavedState</code>.</p>
+
+      <h2>2. Lifecycle 2.12.0-rc01: SparseArray in SavedStateHandle</h2>
+      <p>The notable fix is an <code>IllegalArgumentException</code> thrown when saving <code>SparseArray</code> values in <code>SavedStateHandle</code>. If you stored a <code>SparseArray</code> (for example view-hierarchy style state) in a handle, the save could crash; rc01 fixes it.</p>
+<pre><code class="language-kotlin">class FormViewModel(private val handle: SavedStateHandle) : ViewModel() {
+    var selections: SparseArray&lt;String&gt;
+        get() = handle["selections"] ?: SparseArray()
+        set(value) { handle["selections"] = value }
+}</code></pre>
+      <p>The only other change is an allocation reduction in tracing: <code>TraceEvent</code> and the serializers now use a block-backed list implementation and expose read-only <code>List</code> getters. That is relevant if you read those types directly, since the getters are read-only.</p>
+
+      <h2>3. Recap of alpha07 (Dec 2)</h2>
+      <ul>
+        <li><strong>SavedStateContainer accessors renamed</strong> to <code>operator get</code>, <code>operator set</code>, <code>getOrPut</code> and <code>remove</code>, and the <code>R</code> type parameter was removed. Code written against alpha05 or alpha06 will not compile as is.</li>
+        <li><strong>System tracing</strong> was added to <code>ViewModelProvider</code> creation, so ViewModel construction shows up in traces.</li>
+      </ul>
+
+      <h2>Dependencies</h2>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate:2.12.0-rc01")
+    implementation("androidx.savedstate:savedstate:1.6.0-rc01")
+}</code></pre>
+      <p>The stable releases remain SavedState 1.5.0 as of the Dec 16 notes.</p>
+
+      <h2>Should you try it?</h2>
+      <ol>
+        <li>If you use <code>SavedStateHandle</code> with <code>SparseArray</code> values, test the rc on a device and a process-death scenario.</li>
+        <li>If you read raw <code>SavedState</code> entries by key, audit for the old empty root key.</li>
+        <li>Everyone else can wait for stable; rc01 for both libraries is small and low risk.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: per-page ViewModel scoping is in <a href="lifecycle-2-11-scoped-viewmodels-compose-pager.html">Lifecycle 2.11 scoped ViewModels</a>.</p></div>
+
+      <p>Source: AndroidX Lifecycle and SavedState release notes (2.12.0-rc01, alpha01 to alpha07; 1.6.0-rc01, alpha01 to alpha07) and the AndroidX Dec 16, 2026 release listing, retrieved Dec 20, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('lifecycle-2-12-0-rc01-savedstate-1-6-0-rc01-root-key-sparsearray-fix');
+  </script>
+</body>
+</html>
