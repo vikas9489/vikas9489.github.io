@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Core 1.20.0 Stable: MemorySnapshot, Supplemental Descriptions, Sparse Array Extensions and Fallback PiP — bytevikas</title>
+  <meta name="description" content="AndroidX Core 1.20.0 stable (Dec 16, 2026): MemorySnapshot.capture() for low-overhead process memory stats, ViewCompat supplemental description workaround for API 36/37, ViewTreeObserverListeners, sparse array extensions, ObjectsCompat.requireNonNullElse, and the PiP and telecom changes carried from the alphas." />
+  <link rel="canonical" href="https://bytevikas.com/blog/core-1-20-0-stable-memorysnapshot-supplemental-description-sparse-extensions.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Core 1.20.0 Stable: MemorySnapshot, Supplemental Descriptions, Sparse Array Extensions and Fallback PiP — bytevikas" />
+  <meta property="og:description" content="AndroidX Core 1.20.0 stable (Dec 16, 2026): MemorySnapshot.capture() for low-overhead process memory stats, ViewCompat supplemental description workaround for API 36/37, ViewTreeObserverListeners, sparse array extensions, ObjectsCompat.requireNonNullElse, and the PiP and telecom changes carried from the alphas." />
+  <meta property="og:url" content="https://bytevikas.com/blog/core-1-20-0-stable-memorysnapshot-supplemental-description-sparse-extensions.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Core 1.20.0 Stable: MemorySnapshot, Supplemental Descriptions, Sparse Array Extensions and Fallback PiP — bytevikas" />
+  <meta name="twitter:description" content="AndroidX Core 1.20.0 stable (Dec 16, 2026): MemorySnapshot.capture() for low-overhead process memory stats, ViewCompat supplemental description workaround for API 36/37, ViewTreeObserverListeners, sparse array extensions, ObjectsCompat.requireNonNullElse, and the PiP and telecom changes carried from the alphas." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#b5838d;--accent-dim:rgba(181,131,141,.1);--accent-border:rgba(181,131,141,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(181,131,141,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.core{color:#b5838d;}
+
+    .callout{
+      background:rgba(181,131,141,.06);border:1px solid rgba(181,131,141,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(181,131,141,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat core">Core</span>
+      <span class="post-date">Dec 21, 2026</span>
+      <span class="read-time">5 min read</span>
+    </div>
+
+    <h1>Core 1.20.0 Stable: MemorySnapshot, Supplemental Descriptions, Sparse Array Extensions and Fallback PiP</h1>
+
+    <div class="post-body">
+      <p>AndroidX Core 1.20.0 went stable on <strong>Dec 16, 2026</strong>, covering <code>core</code>, <code>core-ktx</code> and <code>core-testing</code>. The earlier <a href="core-1-20-0-rc01-view-listener-extensions-ktx-merges.html">rc01 post</a> covered the lifecycle-scoped View listener extensions. This one covers the rest of the cycle, starting with the APIs from alpha01 (Nov 18) that most apps will actually reach for.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">MemorySnapshot</div><div class="announce-lbl">Point-in-time process memory stats</div></div>
+        <div class="announce-card"><div class="announce-num">API 36/37</div><div class="announce-lbl">Supplemental description workaround</div></div>
+        <div class="announce-card"><div class="announce-num">1.20.0</div><div class="announce-lbl">Stable, Dec 16, 2026</div></div>
+      </div>
+
+      <h2>1. MemorySnapshot: cheap memory stats from inside the app</h2>
+      <p>New in <code>androidx.core.os</code> is <code>MemorySnapshot</code>, with <code>MemorySnapshot.capture()</code> and <code>MemorySnapshot.capture(pid)</code>. The notes describe it as low-overhead, point-in-time process and UID cgroup memory statistics for processes belonging to the calling app. The release notes do not list the individual fields, so check the reference docs for the properties before you build dashboards on it.</p>
+<pre><code class="language-kotlin">import androidx.core.os.MemorySnapshot
+
+fun logMemory(tag: String) {
+    val snapshot = MemorySnapshot.capture()
+    Log.d(tag, "memory snapshot: $snapshot")
+}</code></pre>
+      <div class="callout"><p><strong>Where it fits:</strong> attach a snapshot to a crash breadcrumb or a low-memory callback so field reports carry memory context, instead of guessing after the fact.</p></div>
+
+      <h2>2. Supplemental descriptions that actually reach accessibility services</h2>
+      <p>The notes add <code>ViewCompat.getSupplementalDescription</code> and <code>ViewCompat.setSupplementalDescription</code>. They work around a platform issue on API 36 and 37 where <code>View.setSupplementalDescription</code> was not propagated to <code>AccessibilityNodeInfo</code>. If you use supplemental descriptions, route through the compat methods. Stable also adds <code>FontsContractCompat.getSupplementalDescription</code> and <code>setSupplementalDescription</code>, and an experimental <code>AccessibilityNodeInfoCompat.PublicationInfoCompat</code> for digital publication elements such as chapters, footnotes and glossary entries.</p>
+<pre><code class="language-kotlin">ViewCompat.setSupplementalDescription(priceView, "Price before discount")</code></pre>
+
+      <h2>3. ViewTreeObserverListeners and FontRequest.Builder</h2>
+      <p>Stable lists <code>ViewTreeObserverListeners</code> as an important change: the lifecycle-scoped <code>addOnGlobalLayoutListener</code> and <code>addOnPreDrawListener</code> extensions from rc01, which remove the listener when the owner is destroyed or the view detaches. It also lists <code>FontRequest.Builder</code>; alpha01 added a <code>fontProviderSystemCerts</code> attribute in font-family XML to verify system font providers.</p>
+
+      <h2>4. Small Kotlin quality-of-life additions</h2>
+      <ul>
+        <li><strong>Sparse collections:</strong> <code>any</code>, <code>all</code>, <code>none</code> and <code>getOrPut</code> extensions on <code>SparseArray</code>, <code>SparseBooleanArray</code>, <code>SparseIntArray</code> and <code>SparseLongArray</code>, plus builders <code>sparseArrayOf</code>, <code>sparseBooleanArrayOf</code>, <code>sparseIntArrayOf</code> and <code>sparseLongArrayOf</code>.</li>
+        <li><strong>Reified Bundle extensions</strong> for the <code>BundleCompat</code> methods that support <code>Parcelable</code> and <code>Serializable</code>.</li>
+        <li><strong>ObjectsCompat.requireNonNullElse</strong> and <code>requireNonNullElseGet</code>, an external contribution backporting the API 30 <code>java.util.Objects</code> methods to minSdk 23.</li>
+        <li><strong>ScreenOrientation</strong> (renamed from <code>ScreenOrientationCompat</code>) with <code>isPortrait(Context, int)</code> and <code>isLandscape(Context, int)</code>.</li>
+      </ul>
+<pre><code class="language-kotlin">val cache = SparseArray&lt;String&gt;()
+val label = cache.getOrPut(42) { loadLabel(42) }
+val hasEmpty = cache.any { _, v -> v.isEmpty() }</code></pre>
+      <p>The exact lambda shape of <code>any</code> and <code>getOrPut</code> is not spelled out in the notes, so treat the snippet above as illustrative and confirm signatures in your IDE.</p>
+
+      <h2>5. Picture-in-picture changes to watch for</h2>
+      <p>If you adopted the PiP helpers during the alphas, these are breaking changes: <code>BasicPictureInPicture</code> and <code>VideoPlaybackPictureInPicture</code> constructors now require an <code>Executor</code>, and a new <code>commit()</code> must be called to apply parameter changes. <code>ContentPipCallback</code> methods were renamed to <code>onInit</code>, <code>onPrepare</code>, <code>onAttach</code> and <code>onFinish</code>; <code>onFinish</code> now takes a <code>FinishReason</code>, and <code>onError(Throwable)</code> is called instead when entering PiP fails. A fallback PiP solution in <code>androidx.core.pip</code> covers navigation gestures such as quick switch, where native PiP may be suppressed.</p>
+
+      <h2>6. Bug fixes worth knowing</h2>
+      <ul>
+        <li><code>FingerprintManagerCompat</code> is restored after being made a no-op in core 1.18.0, which had broken <code>androidx.biometric</code> 1.1.0 on API 29 and lower.</li>
+        <li>A <code>WindowInsetsCompat</code> <code>IllegalArgumentException</code> on screen rotation on Android 11 is fixed.</li>
+        <li>Telecom: overlapping <code>CallsManager#addCall</code> setups are rejected immediately with <code>CallException(ERROR_CALL_NOT_PERMITTED_AT_PRESENT_TIME)</code>, and <code>CallControlScope</code> entry is no longer delayed by up to 2 seconds. Audio routing fixes cover speakerphone, earpiece and wired headset cases.</li>
+        <li><code>ShortcutInfoCompat.Builder.addCapabilityBinding</code> is deprecated, and <code>ShortcutInfoChangeListener</code> is not invoked for apps targeting API 38 or higher.</li>
+        <li>Compose libraries now build against compileSdk 37.2, so apps using them must update compileSdk transitively.</li>
+      </ul>
+
+      <h2>Dependencies</h2>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.core:core:1.20.0")
+    implementation("androidx.core:core-ktx:1.20.0")
+    testImplementation("androidx.core:core-testing:1.20.0")
+}</code></pre>
+
+      <h2>Should you upgrade?</h2>
+      <ol>
+        <li>Yes if you use PiP helpers, Telecom, or the accessibility supplemental description on API 36 or 37.</li>
+        <li>Grep for <code>ShortcutInfoCompat.Builder.addCapabilityBinding</code> before targeting API 38.</li>
+        <li>Check your compileSdk if Compose libraries are on a recent version.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: the <a href="core-1-20-0-rc01-view-listener-extensions-ktx-merges.html">Core 1.20.0-rc01 post</a> and the <a href="core-telecom-1-1-0-stable-rollout-control-call-extensions.html">core-telecom 1.1.0 post</a>.</p></div>
+
+      <p>Source: AndroidX Core release notes (1.20.0, 1.20.0-rc01, 1.20.0-alpha01) and the AndroidX release listing for Dec 16, 2026, retrieved Dec 21, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('core-1-20-0-stable-memorysnapshot-supplemental-description-sparse-extensions');
+  </script>
+</body>
+</html>

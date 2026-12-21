@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 20 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Core 1.20.0 Stable: MemorySnapshot, Supplemental Descriptions, Sparse Array Extensions and Fallback PiP</title>
+      <link>https://bytevikas.com/blog/core-1-20-0-stable-memorysnapshot-supplemental-description-sparse-extensions.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/core-1-20-0-stable-memorysnapshot-supplemental-description-sparse-extensions.html</guid>
+      <pubDate>Mon, 21 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Core</category>
+      <description>AndroidX Core 1.20.0 stable (Dec 16, 2026): MemorySnapshot.capture() for low-overhead process memory stats, ViewCompat supplemental description workaround for API 36/37, ViewTreeObserverListeners, sparse array extensions, ObjectsCompat.requireNonNullElse, and the PiP and telecom changes carried from the alphas.</description>
+    </item>
     <item>
       <title>Lifecycle 2.12.0-rc01 and SavedState 1.6.0-rc01: A New Default Root Key, a SparseArray Fix and What Changed Since alpha06</title>
       <link>https://bytevikas.com/blog/lifecycle-2-12-0-rc01-savedstate-1-6-0-rc01-root-key-sparsearray-fix.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Sun, 22 Nov 2026 08:00:00 +0530</pubDate>
       <category>Room</category>
       <description>Room 3.1.0-alpha01 to alpha04 (Sep to Nov 18, 2026): property-centric annotations, setConnectionPoolTimeout, setPreparedStatementCacheSize, allowDataLossOnRecovery(), built-in kotlin.uuid.Uuid converter, and @DaoReturnTypeConverters on individual DAO functions with query arguments. What to try, and what to hold back for production.</description>
-    </item>
-    <item>
-      <title>Android Developer Verification Goes Global in January 2027: Developer ID Status API, Console API and What to Do in CI</title>
-      <link>https://bytevikas.com/blog/android-developer-verification-global-rollout-2027.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/android-developer-verification-global-rollout-2027.html</guid>
-      <pubDate>Sat, 21 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Security</category>
-      <description>Android developer verification expands globally from January 2027 with seven distributors. What changed since the Sep 30 launch in four countries, limited distribution accounts at 50 devices, and how to automate package registration checks in CI with the Developer ID Status API and Developer Console API.</description>
     </item>
   </channel>
 </rss>
