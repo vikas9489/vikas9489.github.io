@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 21 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Compose 1.14.0-alpha03: Backdrop Blur, Grain, TextureAtlas and a Particles API</title>
+      <link>https://bytevikas.com/blog/compose-1-14-0-alpha03-backdrop-blur-grain-texture-atlas-particles.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/compose-1-14-0-alpha03-backdrop-blur-grain-texture-atlas-particles.html</guid>
+      <pubDate>Tue, 22 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Compose</category>
+      <description>Compose 1.14.0-alpha03 (Dec 16, 2026): Modifier.backdropBlur with grainIntensity, GraphicsLayer.backdropRenderEffect, TextureAtlas and the new Modifier.particles API, TestMode for detecting tests, SpotLight penumbra, plus Material3 1.6.0-alpha03 emphasized typography changes.</description>
+    </item>
     <item>
       <title>Core 1.20.0 Stable: MemorySnapshot, Supplemental Descriptions, Sparse Array Extensions and Fallback PiP</title>
       <link>https://bytevikas.com/blog/core-1-20-0-stable-memorysnapshot-supplemental-description-sparse-extensions.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Mon, 23 Nov 2026 08:00:00 +0530</pubDate>
       <category>Camera</category>
       <description>CameraX 1.7.0 went stable on Nov 18, 2026. Camera2Interop V2 drops the experimental opt-in, new Kotlin DSL builders (preview, imageCapture, sessionConfig), deprecated V1 classes, and the stable feature set: viewfinder gestures, QHD, GPU ImageAnalysis, physical cameras.</description>
-    </item>
-    <item>
-      <title>Room 3.1 Alpha: Per-DAO Return Type Converters, Prepared Statement Cache and allowDataLossOnRecovery</title>
-      <link>https://bytevikas.com/blog/room-3-1-0-alpha-dao-return-type-converters-recovery-statement-cache.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/room-3-1-0-alpha-dao-return-type-converters-recovery-statement-cache.html</guid>
-      <pubDate>Sun, 22 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Room</category>
-      <description>Room 3.1.0-alpha01 to alpha04 (Sep to Nov 18, 2026): property-centric annotations, setConnectionPoolTimeout, setPreparedStatementCacheSize, allowDataLossOnRecovery(), built-in kotlin.uuid.Uuid converter, and @DaoReturnTypeConverters on individual DAO functions with query arguments. What to try, and what to hold back for production.</description>
     </item>
   </channel>
 </rss>

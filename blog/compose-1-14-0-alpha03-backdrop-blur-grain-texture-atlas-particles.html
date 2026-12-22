@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compose 1.14.0-alpha03: Backdrop Blur, Grain, TextureAtlas and a Particles API — bytevikas</title>
+  <meta name="description" content="Compose 1.14.0-alpha03 (Dec 16, 2026): Modifier.backdropBlur with grainIntensity, GraphicsLayer.backdropRenderEffect, TextureAtlas and the new Modifier.particles API, TestMode for detecting tests, SpotLight penumbra, plus Material3 1.6.0-alpha03 emphasized typography changes." />
+  <link rel="canonical" href="https://bytevikas.com/blog/compose-1-14-0-alpha03-backdrop-blur-grain-texture-atlas-particles.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Compose 1.14.0-alpha03: Backdrop Blur, Grain, TextureAtlas and a Particles API — bytevikas" />
+  <meta property="og:description" content="Compose 1.14.0-alpha03 (Dec 16, 2026): Modifier.backdropBlur with grainIntensity, GraphicsLayer.backdropRenderEffect, TextureAtlas and the new Modifier.particles API, TestMode for detecting tests, SpotLight penumbra, plus Material3 1.6.0-alpha03 emphasized typography changes." />
+  <meta property="og:url" content="https://bytevikas.com/blog/compose-1-14-0-alpha03-backdrop-blur-grain-texture-atlas-particles.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Compose 1.14.0-alpha03: Backdrop Blur, Grain, TextureAtlas and a Particles API — bytevikas" />
+  <meta name="twitter:description" content="Compose 1.14.0-alpha03 (Dec 16, 2026): Modifier.backdropBlur with grainIntensity, GraphicsLayer.backdropRenderEffect, TextureAtlas and the new Modifier.particles API, TestMode for detecting tests, SpotLight penumbra, plus Material3 1.6.0-alpha03 emphasized typography changes." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#2dd4bf;--accent-dim:rgba(45,212,191,.1);--accent-border:rgba(45,212,191,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(45,212,191,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.compose{color:#2dd4bf;}
+
+    .callout{
+      background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(45,212,191,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat compose">Compose</span>
+      <span class="post-date">Dec 22, 2026</span>
+      <span class="read-time">6 min read</span>
+    </div>
+
+    <h1>Compose 1.14.0-alpha03: Backdrop Blur, Grain, TextureAtlas and a Particles API</h1>
+
+    <div class="post-body">
+      <p>Compose <strong>1.14.0-alpha03</strong> shipped on <strong>Dec 16, 2026</strong>. After the <a href="compose-1-14-0-alpha02-runonsnapshotapply-media-query-devices.html">alpha02 post</a> on test hooks and preview devices, this one is about graphics: blurring what is behind a composable, adding grain, packing sprites into an atlas and drawing particles from it. It is an alpha, so every API below can still change. Everything comes from the Compose UI, Foundation and Material 3 release notes on developer.android.com, retrieved Dec 22, 2026.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">backdropBlur</div><div class="announce-lbl">Blur content behind a composable</div></div>
+        <div class="announce-card"><div class="announce-num">Particles</div><div class="announce-lbl">New in Foundation, from a TextureAtlas</div></div>
+        <div class="announce-card"><div class="announce-num">alpha03</div><div class="announce-lbl">Dec 16, 2026</div></div>
+      </div>
+
+      <h2>1. Modifier.backdropBlur and grainIntensity</h2>
+      <p>Compose UI adds <code>Modifier.backdropBlur</code> and <code>BackdropBlurScope</code> to blur the content drawn <em>behind</em> a composable, the frosted-glass effect. According to the notes, uniform blurs are supported on Android 12+ and spatially varying blurs on Android 13+. This is different from <code>Modifier.blur</code>, which blurs the composable's own content.</p>
+      <p>A new <code>grainIntensity</code> property appears on <code>BlurScope</code> and <code>BackdropBlurScope</code>, and as a parameter on <code>BlurRadiusSpec.createRenderEffect</code>, <code>Modifier.blur</code> and <code>Modifier.backdropBlur</code>. It applies a fine frosted grain over the blurred output on Android 13+. The notes do not give the type or range of the value, so check the reference docs before relying on a number.</p>
+<pre><code class="language-kotlin">// Illustrative: exact parameter shapes are not spelled out in the release notes.
+Box(Modifier.fillMaxSize()) {
+    Image(painter = backgroundPainter, contentDescription = null)
+
+    Card(
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(16.dp)
+            .backdropBlur(/* radius + grainIntensity, see BackdropBlurScope */)
+    ) {
+        Text("Now playing", modifier = Modifier.padding(16.dp))
+    }
+}</code></pre>
+      <div class="callout"><p><strong>Plan a fallback:</strong> the effect needs Android 12 or 13 depending on the blur type. On older devices, draw a plain translucent surface instead of assuming the blur exists.</p></div>
+
+      <h2>2. backdropRenderEffect on graphics layers</h2>
+      <p>For custom effects, <code>GraphicsLayerScope.backdropRenderEffect</code> and a matching parameter on <code>Modifier.graphicsLayer</code> apply a <code>RenderEffect</code> to the content behind a composable (Android 12+). <code>GraphicsLayer.backdropRenderEffect</code> does the same at the layer level, and <code>GraphicsContext.withDrawPass</code> lets standalone host views drive backdrop updates.</p>
+<pre><code class="language-kotlin">Modifier.graphicsLayer {
+    backdropRenderEffect = myRenderEffect // android.graphics.RenderEffect-based, API 31+
+}</code></pre>
+
+      <h2>3. TextureAtlas and the particles API</h2>
+      <p>Compose UI adds <code>TextureAtlas</code>, <code>buildTextureAtlas</code> and <code>rememberTextureAtlas</code>, which pack images, text and custom drawings into a single <code>ImageBitmap</code> of sprites. Foundation builds on it with a set of 2D particle APIs: <code>Modifier.particles</code>, <code>Modifier.simulateParticles</code>, <code>drawParticles</code>, <code>ParticlesState</code>, <code>Particle</code>, <code>ParticleEmitter</code>, <code>ParticleSpawnScope</code> and <code>ParticleUpdateScope</code>. They animate and draw particle effects from a <code>TextureAtlas</code>.</p>
+      <p>The release notes list only the names, not usage, so I am not going to invent a sample for the emitter lambdas. The practical takeaway is that confetti, sparkles and similar effects may no longer need a custom <code>Canvas</code> loop or a third-party library once this stabilizes.</p>
+
+      <h2>4. TestMode: code that knows it is under test</h2>
+      <p>New <code>TestMode</code> (<code>Default</code>, <code>Disabled</code>, custom <code>Element</code>s, plus <code>isInTestMode()</code> and <code>current()</code>). Compose UI tests add <code>TestMode.Default</code> to every composition so production code can detect a test. Tests can pass <code>TestMode.Disabled</code> or supply custom elements through <code>ComposeUiTestConfig.effectContext</code>. A natural use is skipping infinite animations or shimmer effects in tests, though a test-aware production code path deserves caution.</p>
+
+      <h2>5. Smaller API changes and fixes</h2>
+      <ul>
+        <li><strong>SpotLight:</strong> <code>SpotLight</code> and <code>SpotLight.fromAngles</code> gain a <code>penumbra</code> parameter for cone edge softness. The valid <code>coneAngleDegrees</code> range narrows from [0, 180] to [0, 90], and values outside it throw <code>IllegalArgumentException</code>.</li>
+        <li><strong>Pointer input:</strong> <code>ComposeUiFlags.isCancelPointerInputOnUnplacedEnabled</code> cancels active gestures when a composable is unplaced but still attached to the composition. It was added disabled by default and the bug-fix list says it is now enabled by default, so expect that behavior in alpha03.</li>
+        <li><strong>Previews:</strong> <code>Devices</code> (PHONE, FOLDABLE, TABLET, TV_720p, TV_1080p) and <code>PreviewScreenSizes</code> now default <code>keyboardKind</code> to <code>none</code> instead of <code>virtual</code>. <code>@PreviewWrapper</code> is no longer ignored when its provider is declared inside another class or object.</li>
+        <li><strong>Text:</strong> <code>SpanStyle.color</code> now overrides an active <code>ShaderBrush</code> on Android instead of being ignored.</li>
+        <li><strong>Memory leak:</strong> an external contribution fixes a leak where a <code>LayoutNode</code> could keep the modifiers of a removed node reachable.</li>
+        <li><strong>Security fix:</strong> password text fields (<code>BasicSecureTextField</code>, or fields with a password <code>VisualTransformation</code> or keyboard type) could previously send text to <code>TextClassifier</code> or <code>ACTION_PROCESS_TEXT</code> apps. Fixed in Foundation.</li>
+        <li><strong>Other Foundation items:</strong> <code>AndroidExternalSurface</code> gets <code>onChildSurfaceHost</code> to embed <code>SurfaceControlViewHost.SurfacePackage</code> content on API 30+, and an <code>AndroidComposeFoundationFlags</code> flag controls forwarding selected text to <code>ActionMode.setTextSelection</code> on Android 17 (API 37.2+).</li>
+        <li><strong>Removed:</strong> <code>AndroidComposeUiFlags.isViewBasedSemanticsHandlerEnabled</code> and three <code>BasicTextField</code> size-optimization flags in <code>ComposeFoundationFlags</code>.</li>
+      </ul>
+
+      <h2>6. Material 3 1.6.0-alpha03: emphasized typography is now real</h2>
+      <p>Released the same day. The notable behavior change: <code>Typography()</code> calls that pass only baseline styles now use the Material emphasized type scale for the <code>*Emphasized</code> styles instead of copying the baseline style. That affects default <code>MaterialTheme</code> typography and components using emphasized styles, such as the <code>TimePicker</code> scroll field. To customize them, pass the emphasized styles explicitly; to apply one font family everywhere, use <code>Typography(fontFamily = ...)</code>.</p>
+<pre><code class="language-kotlin">val typography = Typography(fontFamily = brandFontFamily)</code></pre>
+      <p>Also in alpha03: <code>Modifier.carouselParallaxScrollEffect</code> and <code>CarouselParallaxScrollEffectLayoutInfoProvider</code> are promoted to stable, with <code>CarouselParallaxScrollEffectState</code> renamed to the latter and <code>CarouselParallaxScrollEffectItemInfo</code>, <code>calculateItemInfo</code> and <code>orientation</code> removed. <code>ScrollField</code> gains a <code>flingBehavior</code> parameter, and <code>ScrollFieldDefaults.Item</code> takes an optional <code>modifier</code>, so positional callers should switch to named arguments. Fixes cover <code>WideNavigationRailItem</code> stale label style, <code>TimeInput</code> focus jumping to Minute, and <code>RangeSlider</code> thumbs being focused twice by TalkBack.</p>
+
+      <h2>Dependencies</h2>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.compose.ui:ui:1.14.0-alpha03")
+    implementation("androidx.compose.foundation:foundation:1.14.0-alpha03")
+    implementation("androidx.compose.material3:material3:1.6.0-alpha03")
+}</code></pre>
+
+      <h2>Should you upgrade?</h2>
+      <ol>
+        <li>Not for production. Try it on a branch if you want frosted-glass UI or particle effects, and expect API churn before beta.</li>
+        <li>If you do move to Material 3 1.6.0-alpha03, screenshot-test text-heavy screens: emphasized styles change appearance.</li>
+        <li>Check any <code>SpotLight</code> usage with cone angles above 90 degrees, which now throw.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: <a href="compose-1-14-0-alpha02-runonsnapshotapply-media-query-devices.html">Compose 1.14.0-alpha02</a> and <a href="compose-1-13-0-stable-1-14-alpha01-what-to-adopt.html">Compose 1.13.0 stable and 1.14.0-alpha01</a>.</p></div>
+
+      <p>Source: Compose UI, Compose Foundation and Compose Material 3 release notes on developer.android.com (Dec 16, 2026 releases), retrieved Dec 22, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('compose-1-14-0-alpha03-backdrop-blur-grain-texture-atlas-particles');
+  </script>
+</body>
+</html>
