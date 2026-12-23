@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car App Library 1.8.0 Stable: Templated Media Apps, SectionedItemTemplate and a Security Fix — bytevikas</title>
+  <meta name="description" content="Car App Library 1.8.0 stable (Dec 16, 2026) brings Car API level 8 to Android Auto and Android Automotive OS: templated media apps with MediaPlaybackTemplate, SectionedItemTemplate with scroll persistence and indexing, grid and row image options, minSdk 23 and a security fix, plus what 1.9.0-alpha04 changes next." />
+  <link rel="canonical" href="https://bytevikas.com/blog/car-app-library-1-8-0-stable-templated-media-sectioned-items.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Car App Library 1.8.0 Stable: Templated Media Apps, SectionedItemTemplate and a Security Fix — bytevikas" />
+  <meta property="og:description" content="Car App Library 1.8.0 stable (Dec 16, 2026) brings Car API level 8 to Android Auto and Android Automotive OS: templated media apps with MediaPlaybackTemplate, SectionedItemTemplate with scroll persistence and indexing, grid and row image options, minSdk 23 and a security fix, plus what 1.9.0-alpha04 changes next." />
+  <meta property="og:url" content="https://bytevikas.com/blog/car-app-library-1-8-0-stable-templated-media-sectioned-items.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Car App Library 1.8.0 Stable: Templated Media Apps, SectionedItemTemplate and a Security Fix — bytevikas" />
+  <meta name="twitter:description" content="Car App Library 1.8.0 stable (Dec 16, 2026) brings Car API level 8 to Android Auto and Android Automotive OS: templated media apps with MediaPlaybackTemplate, SectionedItemTemplate with scroll persistence and indexing, grid and row image options, minSdk 23 and a security fix, plus what 1.9.0-alpha04 changes next." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#b392ac;--accent-dim:rgba(179,146,172,.1);--accent-border:rgba(179,146,172,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(179,146,172,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.car{color:#b392ac;}
+
+    .callout{
+      background:rgba(179,146,172,.06);border:1px solid rgba(179,146,172,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(179,146,172,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat car">Car</span>
+      <span class="post-date">Dec 23, 2026</span>
+      <span class="read-time">6 min read</span>
+    </div>
+
+    <h1>Car App Library 1.8.0 Stable: Templated Media Apps, SectionedItemTemplate and a Security Fix</h1>
+
+    <div class="post-body">
+      <p>The AndroidX Car App Library <strong>1.8.0</strong> went stable on <strong>Dec 16, 2026</strong>. It brings <strong>Car API level 8</strong> to stable on both Android Auto and Android Automotive OS (AAOS). The same day, <strong>1.9.0-alpha04</strong> shipped with the next round of template changes. If you build templated car apps, this is the release to plan around, and it carries a security fix, so staying on an old version is not a neutral choice.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">API 8</div><div class="announce-lbl">Car API level now stable</div></div>
+        <div class="announce-card"><div class="announce-num">minSdk 23</div><div class="announce-lbl">Default raised from 21</div></div>
+        <div class="announce-card"><div class="announce-num">1.8.0</div><div class="announce-lbl">Dec 16, 2026</div></div>
+      </div>
+
+      <h2>1. Update first: the security fix</h2>
+      <p>The 1.8.0-rc01 notes (Aug 26, 2026) say that release includes a security fix and tell anyone on a lower version to update. The 1.8.0 notes call stable the first stable release containing it. The notes do not describe the vulnerability, so I will not guess at it. The practical rule: if your app is on 1.7.x or earlier, moving to 1.8.0 is the supported way to pick it up.</p>
+
+      <h2>2. Templated media apps</h2>
+      <p>You can now build a media app from car templates as an alternative to the <code>MediaBrowse</code>-based approach. The pieces named in the notes:</p>
+      <ul>
+        <li><code>CATEGORY_MEDIA_APP</code> as the app category, with the <code>CarAppPermission.MEDIA_TEMPLATES</code> permission.</li>
+        <li><code>FEATURE_CAR_APP_LIBRARY_MEDIA</code> to detect whether the host supports the media category.</li>
+        <li><code>MediaPlaybackTemplate</code> and <code>MediaPlaybackManager</code> (obtained through <code>CarContext.MEDIA_PLAYBACK_SERVICE</code>) to customize the playback screen.</li>
+        <li><code>Action.MEDIA_PLAYBACK</code> and <code>CarIcon.MEDIA_PLAYBACK</code> for a live playback-state indicator, and <code>ACTION_MEDIA_SHOW_PLAYBACK_VIEW</code> so the host can ask your app to open its playback screen.</li>
+      </ul>
+      <p>The alpha01 notes said these capabilities were initially Android Auto only. The 1.8.0 notes state that all Car API level 8 capabilities are now available on both Android Auto and AAOS.</p>
+<pre><code class="language-kotlin">// Gate media-template UI on host support. Exact manifest entries are in the
+// Car App Library docs; the release notes name the constants only.
+val supportsMediaTemplates = context.packageManager
+    .hasSystemFeature(/* FEATURE_CAR_APP_LIBRARY_MEDIA */ featureName)</code></pre>
+      <div class="callout"><p><strong>Note:</strong> the release notes list names, not full usage. Treat the snippet as a shape to check against the official guide, not a copy-paste recipe.</p></div>
+
+      <h2>3. SectionedItemTemplate</h2>
+      <p><code>SectionedItemTemplate</code> lets one screen combine list sections (<code>RowSection</code>) and grid sections (<code>GridSection</code>), including inside a <code>TabTemplate</code>. Several details matter for real apps:</p>
+      <ul>
+        <li><strong>Scroll position:</strong> <code>scrollStatePersistenceStrategy</code> controls whether scroll position survives template refreshes and back navigation. The beta01 notes say the default now saves scroll state across refreshes and back actions.</li>
+        <li><strong>Visibility:</strong> <code>OnItemVisibilityChangeListener</code> reports which items are on screen, useful for lazy image loading or impressions.</li>
+        <li><strong>Accelerators:</strong> <code>alphabeticalIndexingStrategy</code> replaces <code>isAlphabeticalIndexingAllowed</code> and gives more options, with per-item <code>setIndexable()</code>.</li>
+      </ul>
+
+      <h2>4. Rows and grids</h2>
+      <ul>
+        <li>Grid sizing through <code>ITEM_SIZE_SMALL</code>, <code>ITEM_SIZE_MEDIUM</code>, <code>ITEM_SIZE_LARGE</code> and <code>ITEM_SIZE_EXTRA_LARGE</code> in <code>GridSection</code>.</li>
+        <li><code>ITEM_IMAGE_SHAPE_CIRCLE</code> for circular grid images and <code>Badge</code> overlays on <code>GridItem</code> images.</li>
+        <li><code>Row.Builder.setEndImage()</code> plus new <code>IMAGE_TYPE_EXTRA_SMALL</code> and <code>IMAGE_TYPE_MEDIUM</code> row image types.</li>
+      </ul>
+
+      <h2>5. Smaller API and platform changes</h2>
+      <ul>
+        <li><code>Mileage.getOdometerKilometers()</code> added; <code>getOdometerMeters()</code> is deprecated.</li>
+        <li><code>CarAppExtender.addAction(Action)</code>, <code>ItemList.toBuilder()</code> and <code>ListTemplate.toBuilder()</code> added.</li>
+        <li><code>CarClimate</code> and <code>CarZone</code> hardware APIs stabilized.</li>
+        <li>Default <code>minSdk</code> moved from API 21 to API 23. If your module still declares 21, the manifest merger will complain.</li>
+      </ul>
+
+      <h2>6. What 1.9.0-alpha04 signals</h2>
+      <p>Alpha04 (Dec 16, 2026) is for experimentation only, but it shows the direction (Car API level 9 arrived in alpha01 on May 19, 2026):</p>
+      <ul>
+        <li><code>@ExperimentalCarApi</code> removed from Car API 9 APIs, so no <code>@OptIn</code> needed; the experimental <code>setBanner</code>/<code>getBanner</code> on <code>PaneTemplate</code> and <code>MediaPlaybackTemplate</code> are gone.</li>
+        <li><code>CarIcon.Builder(IconCompat)</code> is deprecated in favor of <code>CarIcon.createTintedIcon</code>, <code>CarIcon.createOriginalIcon</code> or <code>CarIcon.Builder(IconCompat, CarIconStyle)</code>.</li>
+        <li><code>MediaPlaybackStyle.Builder#setMediaAccentColor</code> replaced by <code>MetadataExtras.KEY_MEDIA_ACCENT_COLOR</code> and <code>KEY_MEDIA_ACCENT_COLOR_DARK</code> for per-item accents, plus experimental Car API 10 video playback calls on <code>MediaPlaybackTemplate</code> (<code>setVideoEnabled</code>, <code>setAutoHideControlsEnabled</code>).</li>
+        <li><code>InCallTemplate</code> max content actions raised from 5 to 9; <code>SpotlightSection.Builder#build</code> requires at least 3 items.</li>
+        <li>Fixes: a <code>Cursor</code> leak in <code>CarConnection</code>, <code>equals()</code>/<code>hashCode()</code> in <code>Action</code>, <code>Row</code>, <code>CondensedItem</code> and <code>Background</code>, and AAOS crashes in <code>TemplateSurfaceView</code>.</li>
+      </ul>
+
+      <h2>Dependencies</h2>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.car.app:app:1.8.0")
+    implementation("androidx.car.app:app-projected:1.8.0")   // Android Auto
+    implementation("androidx.car.app:app-automotive:1.8.0")  // AAOS
+    testImplementation("androidx.car.app:app-testing:1.8.0")
+}</code></pre>
+
+      <h2>Should you upgrade?</h2>
+      <ol>
+        <li>Yes, if you are on anything below 1.8.0: the security fix alone justifies it.</li>
+        <li>Check your module <code>minSdk</code> and any use of <code>getOdometerMeters()</code>.</li>
+        <li>Media apps: evaluate templated media against your existing <code>MediaBrowse</code> setup before migrating; do not rewrite just because it exists.</li>
+        <li>Stay off 1.9.0-alpha04 in production; it deprecates <code>CarIcon.Builder(IconCompat)</code> and moves APIs around.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: <a href="media3-1-12-0-rc01-crypto-info-okhttp-errors-hls-fixes.html">Media3 1.12.0-rc01</a> for the playback engine behind many car media apps.</p></div>
+
+      <p>Source: Car App Library release notes on developer.android.com (1.8.0 and 1.9.0-alpha04, Dec 16, 2026), retrieved Dec 23, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('car-app-library-1-8-0-stable-templated-media-sectioned-items');
+  </script>
+</body>
+</html>
