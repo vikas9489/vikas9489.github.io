@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navigation3 1.3.0-alpha07: predictivePopTransformSpec Replaces predictivePopTransitionSpec in NavDisplay — bytevikas</title>
+  <meta name="description" content="Navigation3 1.3.0-alpha07 (Dec 16, 2026) adds NavDisplay overloads with predictivePopTransformSpec (MutableContentTransform) plus new PredictivePopTransformKey metadata, hides the old overloads for binary compatibility, and fixes NavEntryDecorator.onPop. Here is the migration, plus the 1.2.2 shared-entry fix." />
+  <link rel="canonical" href="https://bytevikas.com/blog/navigation3-1-3-0-alpha07-predictive-pop-transform-spec.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Navigation3 1.3.0-alpha07: predictivePopTransformSpec Replaces predictivePopTransitionSpec in NavDisplay — bytevikas" />
+  <meta property="og:description" content="Navigation3 1.3.0-alpha07 (Dec 16, 2026) adds NavDisplay overloads with predictivePopTransformSpec (MutableContentTransform) plus new PredictivePopTransformKey metadata, hides the old overloads for binary compatibility, and fixes NavEntryDecorator.onPop. Here is the migration, plus the 1.2.2 shared-entry fix." />
+  <meta property="og:url" content="https://bytevikas.com/blog/navigation3-1-3-0-alpha07-predictive-pop-transform-spec.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Navigation3 1.3.0-alpha07: predictivePopTransformSpec Replaces predictivePopTransitionSpec in NavDisplay — bytevikas" />
+  <meta name="twitter:description" content="Navigation3 1.3.0-alpha07 (Dec 16, 2026) adds NavDisplay overloads with predictivePopTransformSpec (MutableContentTransform) plus new PredictivePopTransformKey metadata, hides the old overloads for binary compatibility, and fixes NavEntryDecorator.onPop. Here is the migration, plus the 1.2.2 shared-entry fix." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#f97316;--accent-dim:rgba(249,115,22,.1);--accent-border:rgba(249,115,22,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(249,115,22,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.nav{color:#f97316;}
+
+    .callout{
+      background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(249,115,22,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat nav">Nav</span>
+      <span class="post-date">Dec 25, 2026</span>
+      <span class="read-time">4 min read</span>
+    </div>
+
+    <h1>Navigation3 1.3.0-alpha07: predictivePopTransformSpec Replaces predictivePopTransitionSpec in NavDisplay</h1>
+
+    <div class="post-body">
+      <p>Navigation3 <strong>1.3.0-alpha07</strong> shipped on <strong>Dec 16, 2026</strong>. The release notes are short: one API change and one bug fix. But the API change touches a parameter many apps pass to <code>NavDisplay</code>, and it can break your source build on upgrade, so it is worth five minutes.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.3.0-alpha07</div><div class="announce-lbl">Released Dec 16, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">HIDDEN</div><div class="announce-lbl">Deprecation level of the old NavDisplay overloads</div></div>
+        <div class="announce-card"><div class="announce-num">1.2.2</div><div class="announce-lbl">Current stable (Nov 18, 2026)</div></div>
+      </div>
+
+      <h2>1. The API change: predictivePopTransformSpec</h2>
+      <p>Per the release notes, alpha07 adds <code>NavDisplay</code> overloads that support predictive back animations via a new <code>predictivePopTransformSpec</code> parameter, typed as <code>MutableContentTransform</code>. Two metadata APIs arrive with it: <code>NavDisplay.PredictivePopTransformKey</code> and <code>NavDisplay.predictivePopTransformSpec</code>, which are the scene-level counterparts.</p>
+      <p>Until now you customized the predictive back gesture with <code>predictivePopTransitionSpec</code> (and <code>NavDisplay.PredictivePopTransitionKey</code> in metadata), a <code>ContentTransform</code>. Both still exist. The new parameter is the alternative when you want the mutable transform type for the gesture.</p>
+
+      <h2>2. The source-breaking part</h2>
+      <p>The previous <code>NavDisplay</code> overloads that had a <em>default</em> <code>predictivePopTransitionSpec</code> are now hidden (<code>DeprecationLevel.HIDDEN</code>) to preserve binary compatibility. They are replaced by overloads where <code>predictivePopTransitionSpec</code> is a <strong>required</strong> parameter. The notes spell out the consequence: callers who pass it positionally or as a trailing lambda must now pass it by name, or migrate to <code>predictivePopTransformSpec</code>.</p>
+      <p>In practice: if your call already uses named arguments, as the official animation guide does, it keeps compiling. If you rely on trailing-lambda or positional style, fix it when you bump the version.</p>
+<pre><code class="language-kotlin">NavDisplay(
+    backStack = backStack,
+    onBack = { backStack.removeLastOrNull() },
+    entryProvider = entryProvider { /* entries */ },
+    transitionSpec = {
+        slideInHorizontally(initialOffsetX = { it }) togetherWith
+            slideOutHorizontally(targetOffsetX = { -it })
+    },
+    popTransitionSpec = {
+        slideInHorizontally(initialOffsetX = { -it }) togetherWith
+            slideOutHorizontally(targetOffsetX = { it })
+    },
+    // Name it explicitly: on alpha07 this parameter is required on the old-style overload.
+    predictivePopTransitionSpec = {
+        slideInHorizontally(initialOffsetX = { -it }) togetherWith
+            slideOutHorizontally(targetOffsetX = { it })
+    },
+)</code></pre>
+      <div class="callout"><p><strong>Note:</strong> this snippet is the pattern from the official animation guide, with the parameter named explicitly. I did not find a documented code sample for <code>predictivePopTransformSpec</code> itself, so I am not inventing one. Check the <code>NavDisplay</code> reference for the exact lambda shape before migrating.</p></div>
+
+      <h2>3. The bug fix: NavEntryDecorator.onPop</h2>
+      <p>alpha07 also fixes a case where <code>NavEntryDecorator.onPop</code> was not invoked when an entry was popped in the same frame that <code>NavDisplay</code> or <code>rememberDecoratedNavEntries</code> left the composition. If you write custom decorators that release resources in <code>onPop</code>, such as scoped state or listeners, this closes a leak path in that edge case, for example when popping the last entry while the whole navigation host is being torn down.</p>
+
+      <h2>4. Stable line: 1.2.2</h2>
+      <p>The current stable release is <strong>1.2.2</strong> (Nov 18, 2026). Its one fix: a shared <code>NavEntry</code> not rendering on the incoming scene when a navigation interrupts a pop. If you use shared entries across scenes, make sure you are at least on 1.2.2.</p>
+
+      <h2>Dependencies</h2>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.navigation3:navigation3-runtime:1.3.0-alpha07")
+    implementation("androidx.navigation3:navigation3-ui:1.3.0-alpha07")
+    // Only if you use Play Feature Delivery modules
+    implementation("androidx.navigation3:navigation3-dynamic-features:1.3.0-alpha07")
+}
+
+// Stable: 1.2.2 for the same artifacts.</code></pre>
+
+      <h2>What to do</h2>
+      <ol>
+        <li>Production app: stay on 1.2.2. alpha07 is an alpha and the API may still move.</li>
+        <li>Trying the 1.3 line: search for every <code>NavDisplay(</code> call and make <code>predictivePopTransitionSpec</code> a named argument.</li>
+        <li>Custom <code>NavEntryDecorator</code> authors: re-test teardown paths that pop entries as the host leaves composition.</li>
+        <li>Scene-level metadata: <code>PredictivePopTransitionKey</code> still works; evaluate <code>PredictivePopTransformKey</code> only if you need the new type.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: <a href="navigation3-1-3-0-alpha05-dynamic-feature-modules-result-bus-cleanup.html">Navigation3 1.3.0-alpha05 and alpha06</a> for dynamic feature modules and <code>ResultEventBus</code> cleanup, and <a href="navigation3-stable-compose-first-navigation.html">Navigation3 stable</a> for the fundamentals.</p></div>
+
+      <p>Sources: Navigation3 release notes (1.3.0-alpha07, 1.2.2) and the Navigation 3 animation guide on developer.android.com, retrieved Dec 25, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('navigation3-1-3-0-alpha07-predictive-pop-transform-spec');
+  </script>
+</body>
+</html>
