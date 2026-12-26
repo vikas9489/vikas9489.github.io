@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Window 1.6.0-alpha06: WindowAreaController Loses Its Experimental Tag and Gets a Test Rule — bytevikas</title>
+  <meta name="description" content="Jetpack WindowManager 1.6.0-alpha06 (Dec 16, 2026) removes the Experimental annotation from WindowAreaController#presentContentOnWindowArea, drops WindowAreaControllerCallbackAdapter, adds WindowAreaControllerRule for unit tests, and fixes a rear display session lockup after a RuntimeException." />
+  <link rel="canonical" href="https://bytevikas.com/blog/window-1-6-0-alpha06-windowareacontroller-stable-rear-display-testing.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Window 1.6.0-alpha06: WindowAreaController Loses Its Experimental Tag and Gets a Test Rule — bytevikas" />
+  <meta property="og:description" content="Jetpack WindowManager 1.6.0-alpha06 (Dec 16, 2026) removes the Experimental annotation from WindowAreaController#presentContentOnWindowArea, drops WindowAreaControllerCallbackAdapter, adds WindowAreaControllerRule for unit tests, and fixes a rear display session lockup after a RuntimeException." />
+  <meta property="og:url" content="https://bytevikas.com/blog/window-1-6-0-alpha06-windowareacontroller-stable-rear-display-testing.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Window 1.6.0-alpha06: WindowAreaController Loses Its Experimental Tag and Gets a Test Rule — bytevikas" />
+  <meta name="twitter:description" content="Jetpack WindowManager 1.6.0-alpha06 (Dec 16, 2026) removes the Experimental annotation from WindowAreaController#presentContentOnWindowArea, drops WindowAreaControllerCallbackAdapter, adds WindowAreaControllerRule for unit tests, and fixes a rear display session lockup after a RuntimeException." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#7ae582;--accent-dim:rgba(122,229,130,.1);--accent-border:rgba(122,229,130,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(122,229,130,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.foldables{color:#7ae582;}
+
+    .callout{
+      background:rgba(122,229,130,.06);border:1px solid rgba(122,229,130,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(122,229,130,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat foldables">Foldables</span>
+      <span class="post-date">Dec 26, 2026</span>
+      <span class="read-time">5 min read</span>
+    </div>
+
+    <h1>Window 1.6.0-alpha06: WindowAreaController Loses Its Experimental Tag and Gets a Test Rule</h1>
+
+    <div class="post-body">
+      <p>Jetpack WindowManager <strong>1.6.0-alpha06</strong> shipped on <strong>Dec 16, 2026</strong>. The headline for foldable developers: the <code>WindowAreaController</code> API used for dual-screen presentation no longer carries an experimental opt-in, and there is finally a test rule for it. Here is what changed and how to use it.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.6.0-alpha06</div><div class="announce-lbl">Released Dec 16, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">NO OPT-IN</div><div class="announce-lbl">presentContentOnWindowArea is no longer experimental</div></div>
+        <div class="announce-card"><div class="announce-num">1.5.1</div><div class="announce-lbl">Current stable</div></div>
+      </div>
+
+      <h2>1. What alpha06 changes</h2>
+      <p>From the release notes, the API changes are:</p>
+      <ul>
+        <li>The Experimental annotation is removed from <code>WindowAreaController#presentContentOnWindowArea</code> and related APIs.</li>
+        <li><code>WindowAreaControllerCallbackAdapter</code> is removed, because the Java-compatible APIs now live in the base <code>WindowAreaController</code>.</li>
+        <li>New <code>WindowAreaControllerRule</code> and a capabilities parameter on <code>WindowArea</code> (<code>TestWindowArea.createTestWindowArea</code> in Java) in <code>window-testing</code>, for unit testing <code>WindowAreaController</code> interactions.</li>
+        <li>The <code>watchosArm32</code> target is removed, since Kotlin 2.5 no longer supports it.</li>
+      </ul>
+      <p>The one bug fix: a <code>RuntimeException</code> during <code>WindowAreaController#transferToWindowArea</code> could previously prevent the process from starting future rear display sessions. That is fixed.</p>
+
+      <div class="callout"><p><strong>Migration note:</strong> if your Java code wraps the controller in <code>WindowAreaControllerCallbackAdapter</code>, that class is gone in alpha06. Move to the callback-capable methods on <code>WindowAreaController</code> itself. I did not find a documented replacement snippet, so check the API reference for the exact method names before migrating.</p></div>
+
+      <h2>2. The dual-screen flow, now without opt-in</h2>
+      <p>The entry point is <code>WindowAreaController.getOrCreate()</code>. Its <code>windowAreaInfos</code> flow emits the available <code>WindowAreaInfo</code> objects; each exposes capabilities per <code>WindowAreaCapability.Operation</code>. <code>OPERATION_PRESENT_ON_AREA</code> starts dual-screen mode and <code>OPERATION_TRANSFER_ACTIVITY_TO_AREA</code> starts rear display mode. This is the pattern from the official foldable display modes guide:</p>
+<pre><code class="language-kotlin">windowAreaController = WindowAreaController.getOrCreate()
+
+lifecycleScope.launch(Dispatchers.Main) {
+    lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+        windowAreaController.windowAreaInfos
+            .map { info -> info.firstOrNull { it.type == WindowAreaInfo.Type.TYPE_REAR_FACING } }
+            .onEach { info -> windowAreaInfo = info }
+            .map { it?.getCapability(operation)?.status
+                ?: WindowAreaCapability.Status.WINDOW_AREA_STATUS_UNSUPPORTED }
+            .distinctUntilChanged()
+            .collect { capabilityStatus = it }
+    }
+}
+
+fun toggleDualScreenMode() {
+    if (windowAreaSession != null) {
+        windowAreaSession?.close()
+    } else {
+        windowAreaInfo?.token?.let { token ->
+            windowAreaController.presentContentOnWindowArea(
+                token = token,
+                activity = this,
+                executor = displayExecutor,
+                windowAreaPresentationSessionCallback = this
+            )
+        }
+    }
+}</code></pre>
+      <p>The activity implements <code>WindowAreaPresentationSessionCallback</code>. <code>onSessionStarted</code> receives a <code>WindowAreaSessionPresenter</code> whose <code>setContentView</code> puts a view, for example a <code>ComposeView</code>, on the other display:</p>
+<pre><code class="language-kotlin">override fun onSessionStarted(session: WindowAreaSessionPresenter) {
+    windowAreaSession = session
+    session.setContentView(ComposeView(session.context).apply {
+        setContent { MyScreen() }
+    })
+}
+
+override fun onSessionEnded(t: Throwable?) {
+    if (t != null) Log.e(TAG, "Session failed: ${t.message}")
+}
+
+override fun onContainerVisibilityChanged(isVisible: Boolean) {
+    Log.d(TAG, "visible = $isVisible")
+}</code></pre>
+      <p>Always branch on the capability status first: <code>WINDOW_AREA_STATUS_UNSUPPORTED</code>, <code>UNAVAILABLE</code>, <code>AVAILABLE</code> or <code>ACTIVE</code>. The system draws the consent dialog itself, and it can vary across OEMs.</p>
+
+      <h2>3. Rename to watch: transferToWindowArea</h2>
+      <p>The alpha03 notes (Apr 22, 2026) renamed <code>transferActivityToWindowArea</code> to <code>transferToWindowArea</code> and removed its session-based behavior, because the operation can outlive the requesting process. The official guide's rear display sample still uses the old name at the time of writing, so on 1.6.x alphas expect to adapt that snippet.</p>
+
+      <h2>4. Testing finally has a story</h2>
+      <p>Dual-screen code used to need a real foldable or a fake wrapped around the controller by hand. <code>WindowAreaControllerRule</code> plus the new capabilities parameter on <code>TestWindowArea.createTestWindowArea</code> are meant to let you simulate areas and capabilities in unit tests. The notes give no usage example, so treat the exact shape as something to confirm against the reference docs. It is worth covering at least the capability-status branches above.</p>
+
+      <h2>5. Build requirements to notice</h2>
+      <p>alpha06 also bumps its Compose-related dependencies: <code>compileSdk</code> for Compose UI and libraries built against it (Animation, Foundation, Material 3, UI Test, UI Tooling, UI ViewBinding and Navigation3 UI) goes to <strong>37.2</strong>, and the notes warn this transitively raises <code>compileSdk</code> for consumers. The <code>androidx.lifecycle:lifecycle-runtime</code> dependency moves to <strong>2.10.0</strong>, required for bundled lifecycle lint checks with AGP 9.5.0-alpha04 or later.</p>
+
+      <h2>Dependencies</h2>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.window:window:1.6.0-alpha06")
+    testImplementation("androidx.window:window-testing:1.6.0-alpha06")
+}
+
+// Stable: 1.5.1 for the same artifacts.</code></pre>
+
+      <h2>What to do</h2>
+      <ol>
+        <li>Production app: stay on 1.5.1; alpha APIs can still move.</li>
+        <li>Prototyping a rear camera preview or interpreter-style dual screen: try alpha06 and drop the opt-in annotations.</li>
+        <li>Java callers: remove <code>WindowAreaControllerCallbackAdapter</code> usage before upgrading.</li>
+        <li>Add unit tests around capability status handling with the new rule.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: <a href="samsung-galaxy-foldable-adaptive-window-2026.html">Galaxy Unpacked foldables and Jetpack Window 1.6 engagement APIs</a> and <a href="google-play-adaptive-quality-requirements-foldables-2027.html">Google Play adaptive quality requirements for foldables</a>.</p></div>
+
+      <p>Sources: AndroidX WindowManager release notes (1.6.0-alpha06, alpha05, alpha03, 1.5.1) and the Support foldable display modes guide on developer.android.com, retrieved Dec 26, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('window-1-6-0-alpha06-windowareacontroller-stable-rear-display-testing');
+  </script>
+</body>
+</html>
