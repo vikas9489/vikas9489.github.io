@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 26 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Wear Compose 1.8.0-beta01: System Status Bar, TransformingLazyColumn Snapping, and PullToRefreshBox</title>
+      <link>https://bytevikas.com/blog/wear-compose-1-8-0-beta01-system-status-bar-transforminglazycolumn-snapping.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/wear-compose-1-8-0-beta01-system-status-bar-transforminglazycolumn-snapping.html</guid>
+      <pubDate>Sun, 27 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Wear</category>
+      <description>Wear Compose 1.8.0-beta01 (Dec 16, 2026) is feature complete and API-locked: Wear 8 System Status Bar support in AppScaffold and ScreenScaffold, Modifier.suppressStatusBar, segmented snapping in TransformingLazyColumn, PullToRefreshBox, DurationPicker, Modifier.drawCurvedToEdge and Dialog predictive back.</description>
+    </item>
     <item>
       <title>Window 1.6.0-alpha06: WindowAreaController Loses Its Experimental Tag and Gets a Test Rule</title>
       <link>https://bytevikas.com/blog/window-1-6-0-alpha06-windowareacontroller-stable-rear-display-testing.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Sat, 28 Nov 2026 08:00:00 +0530</pubDate>
       <category>Testing</category>
       <description>Benchmark 1.6.0-alpha01 and alpha02 (Oct 7 and Nov 18, 2026): :lockClocks via fixed performance mode on non-rooted devices, MemoryProfilingConfig for Perfetto heap profiling, PerfettoTraceRule in-process tracing categories, thermal throttle and cold-start fixes, plus Tracing 2.1.0-alpha01.</description>
-    </item>
-    <item>
-      <title>Media3 1.12.0-rc01: Encrypted Sample Contract, OkHttp Error Codes and the Playback Fixes to Test Before Stable</title>
-      <link>https://bytevikas.com/blog/media3-1-12-0-rc01-crypto-info-okhttp-errors-hls-fixes.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/media3-1-12-0-rc01-crypto-info-okhttp-errors-hls-fixes.html</guid>
-      <pubDate>Fri, 27 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Media</category>
-      <description>Media3 1.12.0-rc01 (Nov 25, 2026): SampleStream.FLAG_OMIT_SAMPLE_DATA now guarantees cryptoInfo, OkHttpDataSource reports real error codes, ExoPlayer position-freeze fixes, a metadata renderer scheduling flag, HLS FRAME-RATE and WebVTT ruby fixes, and Compose PlayerSurface on Android 11.</description>
     </item>
   </channel>
 </rss>

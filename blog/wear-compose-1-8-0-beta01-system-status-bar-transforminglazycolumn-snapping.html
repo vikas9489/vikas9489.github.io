@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wear Compose 1.8.0-beta01: System Status Bar, TransformingLazyColumn Snapping, and PullToRefreshBox — bytevikas</title>
+  <meta name="description" content="Wear Compose 1.8.0-beta01 (Dec 16, 2026) is feature complete and API-locked: Wear 8 System Status Bar support in AppScaffold and ScreenScaffold, Modifier.suppressStatusBar, segmented snapping in TransformingLazyColumn, PullToRefreshBox, DurationPicker, Modifier.drawCurvedToEdge and Dialog predictive back." />
+  <link rel="canonical" href="https://bytevikas.com/blog/wear-compose-1-8-0-beta01-system-status-bar-transforminglazycolumn-snapping.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Wear Compose 1.8.0-beta01: System Status Bar, TransformingLazyColumn Snapping, and PullToRefreshBox — bytevikas" />
+  <meta property="og:description" content="Wear Compose 1.8.0-beta01 (Dec 16, 2026) is feature complete and API-locked: Wear 8 System Status Bar support in AppScaffold and ScreenScaffold, Modifier.suppressStatusBar, segmented snapping in TransformingLazyColumn, PullToRefreshBox, DurationPicker, Modifier.drawCurvedToEdge and Dialog predictive back." />
+  <meta property="og:url" content="https://bytevikas.com/blog/wear-compose-1-8-0-beta01-system-status-bar-transforminglazycolumn-snapping.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Wear Compose 1.8.0-beta01: System Status Bar, TransformingLazyColumn Snapping, and PullToRefreshBox — bytevikas" />
+  <meta name="twitter:description" content="Wear Compose 1.8.0-beta01 (Dec 16, 2026) is feature complete and API-locked: Wear 8 System Status Bar support in AppScaffold and ScreenScaffold, Modifier.suppressStatusBar, segmented snapping in TransformingLazyColumn, PullToRefreshBox, DurationPicker, Modifier.drawCurvedToEdge and Dialog predictive back." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#c4b5fd;--accent-dim:rgba(196,181,253,.1);--accent-border:rgba(196,181,253,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(196,181,253,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.wear{color:#c4b5fd;}
+
+    .callout{
+      background:rgba(196,181,253,.06);border:1px solid rgba(196,181,253,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(196,181,253,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat wear">Wear</span>
+      <span class="post-date">Dec 27, 2026</span>
+      <span class="read-time">6 min read</span>
+    </div>
+
+    <h1>Wear Compose 1.8.0-beta01: System Status Bar, TransformingLazyColumn Snapping, and PullToRefreshBox</h1>
+
+    <div class="post-body">
+      <p>Wear Compose <strong>1.8.0-beta01</strong> shipped on <strong>Dec 16, 2026</strong>. The release notes call it feature complete with the API locked, so this is the point where Wear OS teams should start migrating. The two changes with the most impact are the Wear 8 System Status Bar and the new snapping model in <code>TransformingLazyColumn</code>.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.8.0-beta01</div><div class="announce-lbl">Released Dec 16, 2026, API locked</div></div>
+        <div class="announce-card"><div class="announce-num">WEAR 8</div><div class="announce-lbl">System Status Bar replaces in-app TimeText</div></div>
+        <div class="announce-card"><div class="announce-num">KOTLIN 2.2</div><div class="announce-lbl">Required since alpha01; compileSdk 37.2 since alpha04</div></div>
+      </div>
+
+      <h2>1. System Status Bar in AppScaffold and ScreenScaffold</h2>
+      <p>Since alpha01 there are <code>AppScaffold</code> and <code>ScreenScaffold</code> overloads without the <code>timeText</code> parameter, and these are the recommended path for adopting the System Status Bar. On builds without it they fall back to the default <code>TimeText</code>. The notes also say existing overloads now migrate to the System Status Bar by default unless you pass a custom <code>timeText</code>.</p>
+<pre><code class="language-kotlin">AppScaffold {
+    ScreenScaffold(scrollState = listState) {
+        TransformingLazyColumn(state = listState) {
+            // items
+        }
+    }
+}</code></pre>
+      <p>Two additions matter for screens that are not ready yet. <code>Modifier.suppressStatusBar</code> opts a screen out, and <code>LocalTimeSource</code> lets tests and previews drive the time when the fallback <code>TimeText</code> is in use before Wear 8. The alpha05 notes recommend a single <code>AppScaffold</code>, because navigating between several instances sharing one Activity window could make the status bar vanish.</p>
+
+      <div class="callout"><p><strong>Check your layouts:</strong> alpha04 switched Wear Material3 from <code>screenHeightDp</code> to <code>screenWidthDp</code> as the screen size, so circular paddings, transformation specs and component sizes no longer shrink when the global status bar reduces the available height.</p></div>
+
+      <h2>2. TransformingLazyColumn snapping, rewritten</h2>
+      <p>Rotary and fling snapping now step through tall items in several snaps instead of jumping to the center in one. By default an item taller than the central band of a round screen is split into equal segments, each with its own snap point. <code>Modifier.snapSegmentThreshold</code> in <code>TransformingLazyColumnItemScope</code> customizes the split, and the item stays whole when <code>threshold &gt;= measuredHeight</code>. From alpha05, <code>snapSegmentThreshold</code> is also exposed on <code>TransformingLazyColumnVisibleItemInfo</code> for custom snapping.</p>
+      <p>The alpha04 notes add the fling details: a fling faster than 400dp/s always moves to the next snap point in its direction, and turning the rotary against a running snap cancels it.</p>
+
+      <div class="callout-green"><p><strong>Behavior change to test:</strong> scroll offsets (<code>anchorItemScrollOffset</code>, <code>initialAnchorItemScrollOffset</code> and <code>scrollOffset</code> in the scroll methods) are now relative to each item's untransformed, measured center rather than its transformed center. If you persist or hard-code offsets, re-verify them.</p></div>
+
+      <h2>3. New components</h2>
+      <ul>
+        <li><strong><code>PullToRefreshBox</code></strong> with drag distances and refresh thresholds tailored for Wear OS; <code>PullToRefreshBox</code>, <code>PullToRefreshDefaults</code> and <code>PullToRefreshState</code> were promoted to stable public APIs in alpha01. <code>PullToRefreshState</code> is now an interface and <code>indicatorShape</code> was renamed to <code>IndicatorShape</code> (alpha02).</li>
+        <li><strong><code>DurationPicker</code></strong> for selecting durations. <code>TimePicker</code> should now be used only for times, and <code>TimePickerType.MinutesSeconds</code> is deprecated in favor of <code>DurationPickerType.MinutesSeconds</code>.</li>
+        <li><strong><code>Modifier.drawCurvedToEdge</code></strong> (renamed from <code>curveToEdge</code> in alpha04) warps all content, not just <code>curvedText</code>, into an arc along the border of a circular parent, as a more performant alternative to <code>CurvedLayout</code>. <code>DrawCurvedToEdgeDefaults</code> carries recommended sweep angles and, from alpha05, an <code>Anchor</code>.</li>
+        <li><strong><code>Slider</code></strong> gets a discrete integer steps overload and a <code>showMinimumSegment</code> parameter.</li>
+        <li><strong><code>AlertDialog</code></strong> supports one-handed gestures for scrolling, plus <code>AlertDialogDefaults.ConfirmButton</code> and <code>AlertDialogDefaults.EdgeButton</code>.</li>
+        <li><strong><code>Dialog</code></strong> supports predictive back from API 36, with haptic feedback at the dismiss threshold and Navigation 3 exit transitions matched.</li>
+      </ul>
+
+      <h2>4. Breaking changes in beta01</h2>
+      <ul>
+        <li>The gesture overloads of <code>AlertDialogDefaults.EdgeButton</code> and <code>ConfirmButton</code> now require a <code>gestureEnabled</code> parameter.</li>
+        <li><code>AlertDialogDefaults.GestureDisabled</code> is removed, and <code>AlertDialogDefaults.confirmGestureLabel</code> is added.</li>
+        <li><code>gestureVisibilityThreshold</code> now has a default, and <code>0f</code> activates the gesture as soon as any part of the button is visible instead of disabling it. This inverts what alpha04 documented, so audit any code that passed zero.</li>
+        <li>alpha04: <code>AlertDialog</code> slots (<code>icon</code>, <code>title</code>, <code>text</code>) are measured with unbounded maximum height when content fits, so <code>Modifier.fillMaxSize()</code> and <code>fillMaxHeight()</code> inside them no longer expand vertically.</li>
+        <li>alpha05: unused direct dependencies were removed (<code>material-icons-core</code> from <code>compose-material3</code>, <code>compose-foundation</code> and <code>material-ripple</code> from <code>compose-material-core</code>, <code>annotation</code> from <code>compose-ui-tooling</code>). If you relied on them transitively, add them directly.</li>
+      </ul>
+
+      <h2>5. Fixes worth knowing about</h2>
+      <ul>
+        <li><code>TransformingLazyColumn</code>: resizing an item above the anchor with <code>Modifier.animateItem()</code> no longer triggers an overlapping placement animation, and the anchor item's <code>scrollProgress</code> and <code>transformedHeight</code> no longer lag one frame mid-scroll.</li>
+        <li><code>animateScrollToItem</code>: fixed jumps at the end of a scroll with changing transformed heights, and the wrong direction when scrolling to a visible item with a <code>scrollOffset</code>.</li>
+        <li>One-handed gesture indicators honor each gesture's <code>LocalHapticFeedback</code> and are hidden in ambient mode or with the screen off. On Wear SDK 37.2+ they use system-provided, OEM-customizable hint animations.</li>
+        <li>alpha04: a memory leak where the last revealed <code>SwipeToReveal</code> item kept its removed screen alive, and an <code>IllegalStateException</code> when <code>SwipeToReveal</code> was subcomposed inside a <code>LookaheadScope</code>.</li>
+        <li><code>AnimatedText</code> draw performance improved with fewer per-frame allocations.</li>
+      </ul>
+
+      <h2>Dependencies and requirements</h2>
+      <p>The release page still shows the 1.7.2 dependency snippet, so confirm the exact artifact coordinates for the 1.8 line in the Wear Compose release notes before pinning. The requirements stated across the 1.8 notes: Kotlin 2.2 (kotlinc 2.2), <code>compileSdk</code> 37.2 for Compose libraries including Wear Compose, and <code>lifecycle-runtime</code> 2.10.0.</p>
+
+      <h2>What to do</h2>
+      <ol>
+        <li>Move to the <code>timeText</code>-less <code>AppScaffold</code> and <code>ScreenScaffold</code> overloads and use a single <code>AppScaffold</code> per Activity.</li>
+        <li>Mark screens that cannot cope with the System Status Bar with <code>Modifier.suppressStatusBar</code>.</li>
+        <li>Re-test long lists on a round emulator for the new segmented snapping, and re-check any saved scroll offsets.</li>
+        <li>Search for <code>gestureVisibilityThreshold = 0f</code> and the removed <code>GestureDisabled</code>.</li>
+        <li>Replace <code>TimePickerType.MinutesSeconds</code> with <code>DurationPicker</code>.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: <a href="glance-1-3-0-wear-health-widget-preview.html">Glance 1.3.0 for Wear OS</a> and <a href="navigation3-1-3-0-alpha07-predictive-pop-transform-spec.html">Navigation3 1.3.0-alpha07 predictive pop transforms</a>.</p></div>
+
+      <p>Sources: AndroidX Wear Compose release notes (1.8.0-alpha01 through 1.8.0-beta01) and the AndroidX all-channel release list on developer.android.com, retrieved Dec 27, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('wear-compose-1-8-0-beta01-system-status-bar-transforminglazycolumn-snapping');
+  </script>
+</body>
+</html>
