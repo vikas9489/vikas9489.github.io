@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Games Frame Pacing 2.3.0-beta01: ARR and LTPO Pacing, Context-Based Swappy Init, and Perfetto Counters — bytevikas</title>
+  <meta name="description" content="androidx.games:games-frame-pacing 2.3.0-beta01 (Dec 16, 2026) improves Adaptive Refresh Rate and LTPO display pacing, lets Swappy initialize with any Context instead of an Activity, adds Perfetto trace scopes and counters, supports 16 KB pages, and fixes Vulkan and SwappyGL crashes." />
+  <link rel="canonical" href="https://bytevikas.com/blog/games-frame-pacing-2-3-0-beta01-arr-ltpo-swappy-context-init.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Games Frame Pacing 2.3.0-beta01: ARR and LTPO Pacing, Context-Based Swappy Init, and Perfetto Counters — bytevikas" />
+  <meta property="og:description" content="androidx.games:games-frame-pacing 2.3.0-beta01 (Dec 16, 2026) improves Adaptive Refresh Rate and LTPO display pacing, lets Swappy initialize with any Context instead of an Activity, adds Perfetto trace scopes and counters, supports 16 KB pages, and fixes Vulkan and SwappyGL crashes." />
+  <meta property="og:url" content="https://bytevikas.com/blog/games-frame-pacing-2-3-0-beta01-arr-ltpo-swappy-context-init.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Games Frame Pacing 2.3.0-beta01: ARR and LTPO Pacing, Context-Based Swappy Init, and Perfetto Counters — bytevikas" />
+  <meta name="twitter:description" content="androidx.games:games-frame-pacing 2.3.0-beta01 (Dec 16, 2026) improves Adaptive Refresh Rate and LTPO display pacing, lets Swappy initialize with any Context instead of an Activity, adds Perfetto trace scopes and counters, supports 16 KB pages, and fixes Vulkan and SwappyGL crashes." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#c9ada7;--accent-dim:rgba(201,173,167,.1);--accent-border:rgba(201,173,167,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(201,173,167,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.native{color:#c9ada7;}
+
+    .callout{
+      background:rgba(201,173,167,.06);border:1px solid rgba(201,173,167,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(201,173,167,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat native">Native</span>
+      <span class="post-date">Dec 28, 2026</span>
+      <span class="read-time">5 min read</span>
+    </div>
+
+    <h1>Games Frame Pacing 2.3.0-beta01: ARR and LTPO Pacing, Context-Based Swappy Init, and Perfetto Counters</h1>
+
+    <div class="post-body">
+      <p>If you ship a native game or a C++ renderer, <strong>androidx.games:games-frame-pacing 2.3.0-beta01</strong> landed on <strong>Dec 16, 2026</strong>. It is the Swappy frame pacing library, and this is the first beta of the 2.3 line. The headline is better pacing on Adaptive Refresh Rate (ARR) and LTPO panels, plus a long list of Vulkan and SwappyGL crash fixes.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">2.3.0-beta01</div><div class="announce-lbl">Released Dec 16, 2026</div></div>
+        <div class="announce-card"><div class="announce-num">ARR + LTPO</div><div class="announce-lbl">Stall-free refresh-rate switching, stabilized rate voting</div></div>
+        <div class="announce-card"><div class="announce-num">CONTEXT</div><div class="announce-lbl">Swappy init no longer needs an Activity</div></div>
+      </div>
+
+      <h2>1. Better pacing on ARR and LTPO displays</h2>
+      <p>The release notes list improved Adaptive Refresh Rate and LTPO display pacing: ARR refresh-rate discovery (on API 31+/36+), <strong>stall-free refresh-rate switching</strong>, and <strong>stabilized rate voting</strong>. On a variable-refresh panel a game used to risk a visible hitch when the display changed rate. Fixes in the same release target the surrounding behavior: auto-mode pacing, <code>resetFramePacing</code>, <code>setMaxAutoSwapIntervalNS</code> and <code>swapIntervalChanged</code> now behave correctly across refresh-rate switches, pauses and window rebinds.</p>
+      <p>The notes also say the platform Choreographer render-ahead is disabled on Swappy-managed windows where supported, to avoid VSYNC timing conflicts. You do not configure this; it is a reason to retest your frame graphs after upgrading.</p>
+
+      <h2>2. Initialize Swappy with any Context</h2>
+      <p>Until now Swappy initialization required an <code>Activity</code>. 2.3.0-beta01 adds support for initializing with any <code>android.content.Context</code>, such as a <code>Service</code>, <code>Application</code> or <code>Presentation</code>. That matters for games that render to a secondary display through a <code>Presentation</code>, or that own the render loop in a service. The classic Activity-based call still looks like this:</p>
+<pre><code class="language-kotlin">class GameActivity : Activity() {
+    external fun nativeInit(activity: Activity)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        System.loadLibrary("game")
+        nativeInit(this)
+    }
+}</code></pre>
+<pre><code class="language-cpp">// JNI side: classic SwappyGL setup
+SwappyGL_init(env, activity);
+SwappyGL_setSwapIntervalNS(SWAPPY_SWAP_60FPS);
+SwappyGL_setWindow(window);
+
+// each frame
+SwappyGL_swap(eglDisplay, eglSurface);</code></pre>
+      <div class="callout"><p><strong>Check the headers:</strong> the release notes state the Context capability but not the exact new function signature, so read the shipped Swappy headers in the 2.3.0-beta01 package before changing your init path.</p></div>
+
+      <h2>3. Perfetto trace scopes and counters</h2>
+      <p>Swappy now emits Perfetto trace scopes and counters for frame pacing. Combined with the Perfetto-based tooling you probably already use for jank, you can see pacing decisions on the same timeline as your render thread instead of inferring them from frame times.</p>
+
+      <h2>4. 16 KB pages and NDK r27</h2>
+      <p>The release adds 16 KB page size support (also shipped in 2.1.3) and updates the build to NDK r27. If your Play track is already flagged for 16 KB compatibility, this removes frame pacing from the list of native libraries to worry about.</p>
+
+      <h2>5. Crash and leak fixes</h2>
+      <ul>
+        <li>Vulkan: ARM Mali sync command buffer crashes, semaphore reuse on swapchains with more than two images, and multi-wait-semaphore presents.</li>
+        <li><code>SwappyGL</code> re-initialization crashes.</li>
+        <li><code>ANativeWindow</code> and JNI local reference leaks.</li>
+        <li>Bounds checks in <code>getSupportedRefreshPeriodsNS</code>, and thread-safety data races.</li>
+      </ul>
+
+      <h2>Adding it</h2>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.games:games-frame-pacing:2.3.0-beta01")
+}</code></pre>
+      <p>This is a beta, so pin it explicitly. The stable line on the release page is still 2.1.3; the only intermediate release is 2.3.0-alpha01 from March 2025, which was a toolchain bump (Gradle 8.8.1, Java 17, targetSdk 35).</p>
+
+      <h2>What to do</h2>
+      <ol>
+        <li>Try 2.3.0-beta01 on a build variant and test on an LTPO or ARR device while the refresh rate changes.</li>
+        <li>If you render from a Service or Presentation, evaluate the Context-based init instead of workarounds.</li>
+        <li>Capture a Perfetto trace and check the new Swappy counters against your frame times.</li>
+        <li>If you hit Vulkan crashes on Mali devices or SwappyGL re-init crashes, this release targets them directly.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: <a href="benchmark-1-6-0-alpha-lockclocks-memory-profiling-cold-start-tracing.html">Benchmark 1.6.0-alpha lockClocks and memory profiling</a> and <a href="jetpack-tracing-2-0-in-process-perfetto.html">Jetpack Tracing 2.0</a>.</p></div>
+
+      <p>Sources: AndroidX Games release notes (games-frame-pacing 2.3.0-beta01, 2.3.0-alpha01, 2.1.3) and the AndroidX all-channel release list on developer.android.com, retrieved Dec 28, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('games-frame-pacing-2-3-0-beta01-arr-ltpo-swappy-context-init');
+  </script>
+</body>
+</html>

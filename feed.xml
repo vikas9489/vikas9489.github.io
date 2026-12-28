@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 27 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Games Frame Pacing 2.3.0-beta01: ARR and LTPO Pacing, Context-Based Swappy Init, and Perfetto Counters</title>
+      <link>https://bytevikas.com/blog/games-frame-pacing-2-3-0-beta01-arr-ltpo-swappy-context-init.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/games-frame-pacing-2-3-0-beta01-arr-ltpo-swappy-context-init.html</guid>
+      <pubDate>Mon, 28 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Native</category>
+      <description>Games Frame Pacing 2.3.0-beta01 (Dec 16, 2026) improves Adaptive Refresh Rate and LTPO pacing, lets Swappy initialize with any Context instead of an Activity, adds Perfetto trace scopes and counters, and fixes Vulkan and SwappyGL crashes.</description>
+    </item>
     <item>
       <title>Wear Compose 1.8.0-beta01: System Status Bar, TransformingLazyColumn Snapping, and PullToRefreshBox</title>
       <link>https://bytevikas.com/blog/wear-compose-1-8-0-beta01-system-status-bar-transforminglazycolumn-snapping.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Sun, 29 Nov 2026 08:00:00 +0530</pubDate>
       <category>Ink</category>
       <description>Jetpack Ink 1.1.0-alpha05 to alpha12 (Jul to Nov 2026): the experimental partial stroke eraser, PartitionedMesh serialization, animated paint textures, Oklab brush color shift, multi-device input in ink-authoring, KMP and iOS MetalRenderer, and linux-aarch64 JVM support.</description>
-    </item>
-    <item>
-      <title>Benchmark 1.6.0 Alphas: Fixed-Performance :lockClocks, Heap Profiling in Macrobenchmark and Cold-Start Tracing Fixes</title>
-      <link>https://bytevikas.com/blog/benchmark-1-6-0-alpha-lockclocks-memory-profiling-cold-start-tracing.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/benchmark-1-6-0-alpha-lockclocks-memory-profiling-cold-start-tracing.html</guid>
-      <pubDate>Sat, 28 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Testing</category>
-      <description>Benchmark 1.6.0-alpha01 and alpha02 (Oct 7 and Nov 18, 2026): :lockClocks via fixed performance mode on non-rooted devices, MemoryProfilingConfig for Perfetto heap profiling, PerfettoTraceRule in-process tracing categories, thermal throttle and cold-start fixes, plus Tracing 2.1.0-alpha01.</description>
     </item>
   </channel>
 </rss>
