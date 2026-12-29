@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activity 1.13.1 and 1.14 Alphas: reportFullyDrawn Crash Fix and Safer ViewModel Extras for Exported Activities — bytevikas</title>
+  <meta name="description" content="Activity 1.13.1 (Dec 18, 2026) makes ComponentActivity.reportFullyDrawn() catch SecurityException while still updating FullyDrawnReporter. The 1.14 alphas stop auto-adding intent extras to defaultViewModelCreationExtras for exported activities and add defaultViewModelArgs, plus navigation event dispatcher factories." />
+  <link rel="canonical" href="https://bytevikas.com/blog/activity-1-13-1-reportfullydrawn-securityexception-1-14-exported-activity-extras.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Activity 1.13.1 and 1.14 Alphas: reportFullyDrawn Crash Fix and Safer ViewModel Extras for Exported Activities — bytevikas" />
+  <meta property="og:description" content="Activity 1.13.1 (Dec 18, 2026) makes ComponentActivity.reportFullyDrawn() catch SecurityException while still updating FullyDrawnReporter. The 1.14 alphas stop auto-adding intent extras to defaultViewModelCreationExtras for exported activities and add defaultViewModelArgs, plus navigation event dispatcher factories." />
+  <meta property="og:url" content="https://bytevikas.com/blog/activity-1-13-1-reportfullydrawn-securityexception-1-14-exported-activity-extras.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Activity 1.13.1 and 1.14 Alphas: reportFullyDrawn Crash Fix and Safer ViewModel Extras for Exported Activities — bytevikas" />
+  <meta name="twitter:description" content="Activity 1.13.1 (Dec 18, 2026) makes ComponentActivity.reportFullyDrawn() catch SecurityException while still updating FullyDrawnReporter. The 1.14 alphas stop auto-adding intent extras to defaultViewModelCreationExtras for exported activities and add defaultViewModelArgs, plus navigation event dispatcher factories." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#9d8189;--accent-dim:rgba(157,129,137,.1);--accent-border:rgba(157,129,137,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(157,129,137,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.activity{color:#9d8189;}
+
+    .callout{
+      background:rgba(157,129,137,.06);border:1px solid rgba(157,129,137,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(157,129,137,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat activity">Activity</span>
+      <span class="post-date">Dec 29, 2026</span>
+      <span class="read-time">4 min read</span>
+    </div>
+
+    <h1>Activity 1.13.1 and 1.14 Alphas: reportFullyDrawn Crash Fix and Safer ViewModel Extras for Exported Activities</h1>
+
+    <div class="post-body">
+      <p><strong>androidx.activity 1.13.1</strong> shipped on <strong>Dec 18, 2026</strong> with a single bug fix, but it is one that touches a call many apps make on every cold start. Alongside it, the 1.14 alpha line (alpha01 to alpha03, Aug to Sep 2026) contains a security-flavored behavior change for exported activities that is worth knowing about before it goes stable.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">1.13.1</div><div class="announce-lbl">Released Dec 18, 2026, one bug fix</div></div>
+        <div class="announce-card"><div class="announce-num">SecurityException</div><div class="announce-lbl">Now caught inside reportFullyDrawn()</div></div>
+        <div class="announce-card"><div class="announce-num">1.14.0-alpha03</div><div class="announce-lbl">defaultViewModelArgs, back dispatcher factories</div></div>
+      </div>
+
+      <h2>1. The 1.13.1 fix: reportFullyDrawn() and SecurityException</h2>
+      <p>The release note reads: <code>ComponentActivity.reportFullyDrawn()</code> now catches a <code>SecurityException</code> thrown by the framework while still updating <code>FullyDrawnReporter</code>. The release notes do not describe which devices or conditions trigger the exception, so I will not guess. The practical effect is clear though: a framework-level failure in the fully-drawn signal no longer takes the app down, and the Activity-side reporter still gets updated.</p>
+      <p>If you call <code>reportFullyDrawn()</code> yourself, or drive it through <code>FullyDrawnReporter</code> for startup metrics and Macrobenchmark, the upgrade is a one-line change:</p>
+<pre><code class="language-kotlin">dependencies {
+    implementation("androidx.activity:activity:1.13.1")
+    // or the ktx / compose artifacts at the same version
+}</code></pre>
+      <pre><code class="language-kotlin">class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { AppRoot(onContentReady = { reportFullyDrawn() }) }
+    }
+}</code></pre>
+      <div class="callout"><p><strong>Why it matters:</strong> fully-drawn reporting is how startup time-to-full-display is measured. Losing the app to a crash in a measurement call is the worst trade, so this is a safe patch to take.</p></div>
+
+      <h2>2. 1.14: intent extras no longer flow into ViewModel creation extras</h2>
+      <p>1.14.0-alpha01 (Aug 26, 2026) changes an API contract: intent extras are no longer automatically added to <code>defaultViewModelCreationExtras</code> for <strong>exported</strong> activities. An exported activity can be started by any app, so its extras are untrusted input. Developers who relied on the automatic path are expected to override <code>defaultViewModelArgs</code> and supply validated values. Alpha03 (Sep 23, 2026) adds that <code>defaultViewModelArgs</code> now also supports direct boot configuration.</p>
+      <p>The release notes do not include a code sample for the override, so treat this as a sketch of the intent rather than the exact signature, and check the shipped API before copying it:</p>
+<pre><code class="language-kotlin">// Sketch only: confirm the exact defaultViewModelArgs signature in 1.14
+class DeepLinkActivity : ComponentActivity() {
+    // Validate the untrusted extra yourself, then hand the ViewModel a clean value
+    private val articleId: String? =
+        intent.getStringExtra("article_id")?.takeIf { it.matches(Regex("[a-z0-9-]{1,64}")) }
+}</code></pre>
+      <p>Audit any exported activity whose ViewModel reads <code>SavedStateHandle</code> arguments that originally came from the launching intent.</p>
+
+      <h2>3. Other 1.14 alpha changes</h2>
+      <ul>
+        <li><strong>Edge-to-edge:</strong> use <code>WindowCompat#enableEdgeToEdge(Window)</code> instead of <code>EdgeToEdge#enable()</code> (alpha03).</li>
+        <li><strong>Back handling:</strong> Activity now provides <code>NavigationEventDispatcherOwner</code> and <code>OnBackPressedDispatcherOwner</code> factory functions, and <code>OnBackPressedDispatcher</code> gains an <code>asNavigationEventDispatcher</code> extension (alpha01).</li>
+        <li><strong>Material 2 text fields:</strong> the <code>value, onValueChange</code> overloads are deprecated in favor of <code>TextFieldState</code> (alpha03).</li>
+        <li><strong>Dependencies:</strong> lifecycle-runtime 2.10.0 (needed for bundled lint checks with AGP 9.5.0-alpha04 or later), and Compose libraries compile against compileSdk 37.1 (alpha02).</li>
+      </ul>
+
+      <h2>For reference: 1.13.0</h2>
+      <p>1.13.0 (Mar 11, 2026) made <code>ComponentActivity</code> implement <code>OnPictureInPictureUiStateChangedProvider</code> for the new <code>core-pip</code> artifact, and re-invokes <code>EdgeToEdge</code> on configuration changes so the status bar color updates correctly.</p>
+
+      <h2>What to do</h2>
+      <ol>
+        <li>Bump to Activity 1.13.1 now; it is a one-fix patch release.</li>
+        <li>Grep for exported activities and check whether their ViewModels depend on intent extras arriving automatically.</li>
+        <li>Move off <code>EdgeToEdge.enable()</code> in code you plan to carry onto 1.14.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: <a href="core-1-20-0-stable-memorysnapshot-supplemental-description-sparse-extensions.html">AndroidX Core 1.20.0 stable</a> and <a href="lifecycle-2-11-scoped-viewmodels-compose-pager.html">Lifecycle 2.11 scoped ViewModels</a>.</p></div>
+
+      <p>Sources: AndroidX Activity release notes and the AndroidX all-channel release list on developer.android.com, retrieved Dec 29, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('games-frame-pacing-2-3-0-beta01-arr-ltpo-swappy-context-init');
+  </script>
+</body>
+</html>
