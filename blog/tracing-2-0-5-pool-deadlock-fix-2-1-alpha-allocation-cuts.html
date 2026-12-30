@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tracing 2.0.5 and 2.1 Alphas: A Pool Deadlock Fix, Fewer Allocations per Event, and Optional Categories in Benchmarks — bytevikas</title>
+  <meta name="description" content="Jetpack Tracing 2.0.5 (Oct 21, 2026) fixes a packet-pool race that could deadlock threads using EmptyCoroutineContext. The 2.1.0 alphas (Nov 18 and Dec 16, 2026) cut TraceEvent allocations and per-Track memory, fix Linux thread IDs, and let PerfettoTraceRule toggle optional categories." />
+  <link rel="canonical" href="https://bytevikas.com/blog/tracing-2-0-5-pool-deadlock-fix-2-1-alpha-allocation-cuts.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="Tracing 2.0.5 and 2.1 Alphas: A Pool Deadlock Fix, Fewer Allocations per Event, and Optional Categories in Benchmarks — bytevikas" />
+  <meta property="og:description" content="Jetpack Tracing 2.0.5 (Oct 21, 2026) fixes a packet-pool race that could deadlock threads using EmptyCoroutineContext. The 2.1.0 alphas (Nov 18 and Dec 16, 2026) cut TraceEvent allocations and per-Track memory, fix Linux thread IDs, and let PerfettoTraceRule toggle optional categories." />
+  <meta property="og:url" content="https://bytevikas.com/blog/tracing-2-0-5-pool-deadlock-fix-2-1-alpha-allocation-cuts.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Tracing 2.0.5 and 2.1 Alphas: A Pool Deadlock Fix, Fewer Allocations per Event, and Optional Categories in Benchmarks — bytevikas" />
+  <meta name="twitter:description" content="Jetpack Tracing 2.0.5 (Oct 21, 2026) fixes a packet-pool race that could deadlock threads using EmptyCoroutineContext. The 2.1.0 alphas (Nov 18 and Dec 16, 2026) cut TraceEvent allocations and per-Track memory, fix Linux thread IDs, and let PerfettoTraceRule toggle optional categories." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#fdba74;--accent-dim:rgba(253,186,116,.1);--accent-border:rgba(253,186,116,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(253,186,116,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.tracing{color:#fdba74;}
+
+    .callout{
+      background:rgba(253,186,116,.06);border:1px solid rgba(253,186,116,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(253,186,116,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat tracing">Tracing</span>
+      <span class="post-date">Dec 30, 2026</span>
+      <span class="read-time">5 min read</span>
+    </div>
+
+    <h1>Tracing 2.0.5 and 2.1 Alphas: A Pool Deadlock Fix, Fewer Allocations per Event, and Optional Categories in Benchmarks</h1>
+
+    <div class="post-body">
+      <p>Tracing 2.0 landed on Aug 12, 2026 as an in-process Perfetto engine. The point releases since then are short on prose but long on consequences: <strong>2.0.4</strong> and <strong>2.0.5</strong> fix races in the packet pipeline, and the <strong>2.1.0 alphas</strong> (Nov 18 and Dec 16, 2026) are all about making each trace event cheaper. If you adopted 2.0 in production or in Macrobenchmark runs, this is the update to read.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">2.0.5</div><div class="announce-lbl">Oct 21, 2026, pool deadlock fix</div></div>
+        <div class="announce-card"><div class="announce-num">2.1.0-alpha02</div><div class="announce-lbl">Dec 16, 2026, fewer allocations</div></div>
+        <div class="announce-card"><div class="announce-num">Categories</div><div class="announce-lbl">Optional ones via PerfettoTraceRule</div></div>
+      </div>
+
+      <h2>1. The 2.0.x fixes: two races in the packet pipeline</h2>
+      <ul>
+        <li><strong>2.0.4 (Oct 12, 2026):</strong> fixed a race condition when flushing trace packets.</li>
+        <li><strong>2.0.5 (Oct 21, 2026):</strong> fixed a race in pool management where the same thread could concurrently flush and release packets. The release note says this caused potential deadlocks, <strong>especially when using an EmptyCoroutineContext</strong>.</li>
+      </ul>
+      <p>A deadlock is a worse failure than a missing slice, because the app hangs instead of just producing a thinner trace. The note names the coroutine case specifically, so if you wrap work in coroutine tracing on a context with no dispatcher of its own, this is the version you want. 2.0.1 to 2.0.3 (Aug 26, Sep 9, Sep 23) list no changes in the release notes.</p>
+      <div class="callout"><p><strong>Takeaway:</strong> pin <code>tracing</code> and <code>tracing-wire</code> to 2.0.5 at minimum. They are released together as <code>tracing-*</code>, so keep the versions aligned.</p></div>
+<pre><code class="language-kotlin">dependencies {
+    val tracing_version = "2.0.5"
+
+    // Core tracing API
+    implementation("androidx.tracing:tracing:$tracing_version")
+    // In-process tracing backend and Perfetto sink
+    implementation("androidx.tracing:tracing-wire:$tracing_version")
+}</code></pre>
+
+      <h2>2. 2.1.0-alpha01 (Nov 18, 2026)</h2>
+      <ul>
+        <li><strong>Perfetto proto change:</strong> Perfetto switched the underlying protos from the <code>CallStack</code> type to <code>InlineCallStack</code> (see the Perfetto v58.2 changelog). The library follows that change.</li>
+        <li><strong>Optional categories from benchmarks:</strong> <code>PerfettoTraceRule</code> can now enable optional categories for in-process tracing. They are used by the <code>TraceDriver</code> instance in the target process, so a benchmark can turn on detailed categories that stay off in normal runs.</li>
+      </ul>
+
+      <h2>3. 2.1.0-alpha02 (Dec 16, 2026)</h2>
+      <ul>
+        <li><strong>API change, fewer allocations:</strong> <code>TraceEvent</code> and serializer allocations are reduced by switching to a block-backed list implementation and exposing read-only <code>List</code> getters. If you read those getters, expect a read-only list.</li>
+        <li><strong>Desktop thread IDs:</strong> in-process traces now use Linux kernel thread IDs from <code>/proc/thread-self</code> on desktop, so they line up with Linux Perfetto scheduling tracks.</li>
+        <li><strong>ProcessTrack:</strong> avoids redundant OS thread ID lookups when tracing across multiple threads.</li>
+        <li><strong>External contribution:</strong> reduced per-Track memory footprint.</li>
+      </ul>
+      <p>The release notes give no benchmark numbers for these reductions, so treat them as direction, not a measured percentage. Measure on your own trace load before and after.</p>
+
+      <h2>Why this matters for an in-process tracer</h2>
+      <p>The whole pitch of 2.0 is lower overhead than <code>android.os.Trace</code>, and that only holds if recording an event stays cheap. Allocation per event, memory per track and lock behavior in the packet pool are exactly where a tracer perturbs the thing it measures. The 2.1 alphas and the 2.0.5 fix all push on those points. For context, the 2.0.0 notes also say <code>android.os.Trace</code> and <code>trace {}</code> are not deprecated and remain recommended for low-frequency events that should always land in the system trace buffer, especially in libraries.</p>
+
+      <h2>What to do</h2>
+      <ol>
+        <li>Move to 2.0.5 if you are on any earlier 2.0.x, especially with coroutine tracing.</li>
+        <li>Try 2.1.0-alpha02 only in benchmark or debug builds; it is an alpha with an API-shape change to the event getters.</li>
+        <li>If you run Macrobenchmark, look at enabling optional categories through <code>PerfettoTraceRule</code> for targeted runs.</li>
+      </ol>
+
+      <div class="callout-green"><p>Related: <a href="jetpack-tracing-2-0-in-process-perfetto.html">Jetpack Tracing 2.0 in-process Perfetto</a> and <a href="benchmark-1-6-0-alpha-lockclocks-memory-profiling-cold-start-tracing.html">Benchmark 1.6.0 alphas</a>.</p></div>
+
+      <p>Sources: AndroidX Tracing release notes and the AndroidX all-channel release list on developer.android.com, retrieved Dec 30, 2026.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('tracing-2-0-5-pool-deadlock-fix-2-1-alpha-allocation-cuts');
+  </script>
+</body>
+</html>

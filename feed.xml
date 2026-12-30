@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 29 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>Tracing 2.0.5 and 2.1 Alphas: A Pool Deadlock Fix, Fewer Allocations per Event, and Optional Categories in Benchmarks</title>
+      <link>https://bytevikas.com/blog/tracing-2-0-5-pool-deadlock-fix-2-1-alpha-allocation-cuts.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/tracing-2-0-5-pool-deadlock-fix-2-1-alpha-allocation-cuts.html</guid>
+      <pubDate>Wed, 30 Dec 2026 08:00:00 +0530</pubDate>
+      <category>Tracing</category>
+      <description>Tracing 2.0.5 fixes a packet-pool race that could deadlock threads, and the 2.1.0 alphas cut TraceEvent allocations and per-Track memory and let PerfettoTraceRule enable optional categories.</description>
+    </item>
     <item>
       <title>Activity 1.13.1 and 1.14 Alphas: reportFullyDrawn Crash Fix and Safer ViewModel Extras for Exported Activities</title>
       <link>https://bytevikas.com/blog/activity-1-13-1-reportfullydrawn-securityexception-1-14-exported-activity-extras.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Tue, 01 Dec 2026 08:00:00 +0530</pubDate>
       <category>Casting</category>
       <description>AndroidX MediaRouter 1.9.0 stable (Nov 18, 2026): setDeviceSuggestions for dynamic routes, MediaRouter.isMediaTransferEnabled, routing controller ID, selection-trigger callback, media transfer without a manifest tag, minSdk 24, and malformed-parcel and screen-off scanning hardening.</description>
-    </item>
-    <item>
-      <title>AndroidX Core 1.20.0-alpha01: PiP Fallback, ScreenOrientation and Telecom Routing Fixes</title>
-      <link>https://bytevikas.com/blog/core-1-20-0-alpha01-pip-fallback-screenorientation-telecom-fixes.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/core-1-20-0-alpha01-pip-fallback-screenorientation-telecom-fixes.html</guid>
-      <pubDate>Mon, 30 Nov 2026 08:00:00 +0530</pubDate>
-      <category>Core</category>
-      <description>AndroidX Core 1.20.0-alpha01 (Nov 18, 2026): fallback Picture-in-Picture and stricter PiP constructors, ScreenOrientation, reified Bundle and SparseArray extensions, core-telecom routing fixes, FingerprintManagerCompat restored, and the compileSdk 37.2 warning.</description>
     </item>
   </channel>
 </rss>
