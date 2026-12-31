@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 30 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>WebKit 1.19.0 Alphas: Header Interceptors, Isolated Sites, SharedArrayBuffer and a WebViewAssetLoader Crash Fix</title>
+      <link>https://bytevikas.com/blog/webkit-1-19-0-alpha04-header-interceptor-isolated-sites-sharedarraybuffer.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/webkit-1-19-0-alpha04-header-interceptor-isolated-sites-sharedarraybuffer.html</guid>
+      <pubDate>Thu, 31 Dec 2026 08:00:00 +0530</pubDate>
+      <category>WebView</category>
+      <description>WebKit 1.19.0-alpha02 to alpha04 add experimental addHeaderInterceptor and Profile.configureIsolatedSites, SharedArrayBuffer in WebMessageCompat, setReferrer, and fix a WebViewAssetLoader NullPointerException.</description>
+    </item>
     <item>
       <title>Tracing 2.0.5 and 2.1 Alphas: A Pool Deadlock Fix, Fewer Allocations per Event, and Optional Categories in Benchmarks</title>
       <link>https://bytevikas.com/blog/tracing-2-0-5-pool-deadlock-fix-2-1-alpha-allocation-cuts.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Wed, 02 Dec 2026 08:00:00 +0530</pubDate>
       <category>Googlebook</category>
       <description>Googlebook Linux Terminal Preview (Google post, Oct 12, 2026): Debian VM sandbox for AI agents with sudo, per-directory mounts, one-click reset, localhost port forwarding to the host browser, wireless ADB today and USB passthrough and ADB over USB on the roadmap.</description>
-    </item>
-    <item>
-      <title>MediaRouter 1.9.0: Device Suggestions, Programmatic Media Transfer Checks and minSdk 24</title>
-      <link>https://bytevikas.com/blog/mediarouter-1-9-0-device-suggestions-media-transfer.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/mediarouter-1-9-0-device-suggestions-media-transfer.html</guid>
-      <pubDate>Tue, 01 Dec 2026 08:00:00 +0530</pubDate>
-      <category>Casting</category>
-      <description>AndroidX MediaRouter 1.9.0 stable (Nov 18, 2026): setDeviceSuggestions for dynamic routes, MediaRouter.isMediaTransferEnabled, routing controller ID, selection-trigger callback, media transfer without a manifest tag, minSdk 24, and malformed-parcel and screen-off scanning hardening.</description>
     </item>
   </channel>
 </rss>
