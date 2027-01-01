@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExifInterface 1.5.0 Betas: Safer saveAttributes(), WebP XMP Chunks and Unsigned UNDEFINED Tags — bytevikas</title>
+  <meta name="description" content="AndroidX ExifInterface 1.5.0-beta01 to beta03 (Nov 4 to Dec 16, 2026) fix saveAttributes() truncation and flush errors, read and write WebP XMP in a standalone chunk, make TAG_XMP null removal complete, write Exif tags in order, and raise the default minSdk to 23." />
+  <link rel="canonical" href="https://bytevikas.com/blog/exifinterface-1-5-0-beta03-xmp-webp-save-attributes-fixes.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="ExifInterface 1.5.0 Betas: Safer saveAttributes(), WebP XMP Chunks and Unsigned UNDEFINED Tags — bytevikas" />
+  <meta property="og:description" content="AndroidX ExifInterface 1.5.0-beta01 to beta03 (Nov 4 to Dec 16, 2026) fix saveAttributes() truncation and flush errors, read and write WebP XMP in a standalone chunk, make TAG_XMP null removal complete, write Exif tags in order, and raise the default minSdk to 23." />
+  <meta property="og:url" content="https://bytevikas.com/blog/exifinterface-1-5-0-beta03-xmp-webp-save-attributes-fixes.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ExifInterface 1.5.0 Betas: Safer saveAttributes(), WebP XMP Chunks and Unsigned UNDEFINED Tags — bytevikas" />
+  <meta name="twitter:description" content="AndroidX ExifInterface 1.5.0-beta01 to beta03 (Nov 4 to Dec 16, 2026) fix saveAttributes() truncation and flush errors, read and write WebP XMP in a standalone chunk, make TAG_XMP null removal complete, write Exif tags in order, and raise the default minSdk to 23." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#d4e09b;--accent-dim:rgba(212,224,155,.1);--accent-border:rgba(212,224,155,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(212,224,155,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+    .post-cat.imaging{color:#d4e09b;}
+
+    .callout{
+      background:rgba(212,224,155,.06);border:1px solid rgba(212,224,155,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-green{
+      background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);
+      border-left:3px solid #22c55e;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-green p{font-size:15px;color:var(--muted-light);margin:0;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(212,224,155,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat imaging">Imaging</span>
+      <span class="post-date">Jan 1, 2027</span>
+      <span class="read-time">5 min read</span>
+    </div>
+
+    <h1>ExifInterface 1.5.0 Betas: Safer saveAttributes(), WebP XMP Chunks and Unsigned UNDEFINED Tags</h1>
+
+    <div class="post-body">
+      <p>ExifInterface is the library most apps use to read and write photo metadata, and it is easy to forget until a saved JPEG comes back corrupt. The <strong>1.5.0 betas</strong> (beta01 Nov 4, beta02 Nov 18, beta03 Dec 16, 2026) are almost entirely correctness fixes, several of them in <code>saveAttributes()</code>, the call that rewrites your user's file. The stable line is still 1.4.2, and 1.5.0 is in beta.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card"><div class="announce-num">beta03</div><div class="announce-lbl">Dec 16, 2026, save safety, WebP XMP, UNDEFINED tags</div></div>
+        <div class="announce-card"><div class="announce-num">beta02</div><div class="announce-lbl">Nov 18, 2026, tag ordering, thread-safe formatters</div></div>
+        <div class="announce-card"><div class="announce-num">alpha01</div><div class="announce-lbl">Oct 21, 2026, minSdk 23, HEIC and AVIF MIME check</div></div>
+      </div>
+
+      <h2>1. beta03: saveAttributes() stops losing data</h2>
+      <p>Two fixes target the write path directly:</p>
+      <ul>
+        <li><code>saveAttributes()</code> on a <code>FileDescriptor</code> did not truncate trailing bytes when the saved file was smaller than the original, so stale bytes could remain after the new data.</li>
+        <li><code>saveAttributes()</code> now propagates flush <code>IOException</code>s on small (under 8 KB) images, and no longer overwrites the restored file with stale buffered bytes if saving fails.</li>
+      </ul>
+      <p>The second one matters most: previously a failed save on a small image could swallow the error. Treat the call as fallible and surface the failure:</p>
+<pre><code class="language-kotlin">suspend fun stampDescription(context: Context, uri: Uri, text: String): Result&lt;Unit&gt; =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            context.contentResolver.openFileDescriptor(uri, "rw")!!.use { pfd -&gt;
+                val exif = ExifInterface(pfd.fileDescriptor)
+                exif.setAttribute(ExifInterface.TAG_IMAGE_DESCRIPTION, text)
+                exif.saveAttributes()
+            }
+        }
+    }</code></pre>
+
+      <h2>2. beta03: XMP and UNDEFINED tag handling</h2>
+      <ul>
+        <li><strong>WebP XMP:</strong> XMP data in WebP files is now read and written using a standalone <code>'XMP '</code> RIFF chunk.</li>
+        <li><strong>Clearing XMP:</strong> <code>setAttribute(TAG_XMP, null)</code> now removes XMP from both Exif (tag 700) and any separate XMP segment or chunk. If you strip metadata for privacy before sharing, this is the behavior you wanted all along.</li>
+        <li><strong>Unsigned values:</strong> <code>TAG_SCENE_TYPE</code>, <code>TAG_FILE_SOURCE</code> and <code>TAG_COMPONENTS_CONFIGURATION</code> now read and write their <code>UNDEFINED</code> payloads as unsigned byte values (an integer 0..255, or four comma-separated unsigned integers for components configuration) instead of ASCII text. Code that parsed these as strings will see different values.</li>
+      </ul>
+<pre><code class="language-kotlin">fun stripXmp(exif: ExifInterface) {
+    exif.setAttribute(ExifInterface.TAG_XMP, null)
+    exif.saveAttributes()
+}</code></pre>
+
+      <div class="callout"><p><strong>Check before upgrading:</strong> if you read <code>TAG_SCENE_TYPE</code>, <code>TAG_FILE_SOURCE</code> or <code>TAG_COMPONENTS_CONFIGURATION</code> and compare against text, update that code. The value format changed.</p></div>
+
+      <h2>3. beta02: tag order, thread safety, no stray NUL</h2>
+      <ul>
+        <li>Exif IFD tags are written in ascending order by tag ID.</li>
+        <li>The date formatters inside <code>ExifInterface</code> are now thread-safe.</li>
+        <li>An incorrect <code>NUL</code> terminator is no longer added to Exif tags of type <code>UNDEFINED</code>.</li>
+      </ul>
+      <p>The thread-safety fix is relevant if you process many photos in parallel on a background dispatcher and read date tags such as <code>TAG_DATETIME_ORIGINAL</code>.</p>
+
+      <h2>4. alpha01: minSdk 23 and a better MIME check</h2>
+      <p>1.5.0-alpha01 (Oct 21, 2026) moved the default minSdk from API 21 to API 23, removed obsolete <code>@RequiresApi(21)</code> annotations, and fixed <code>isSupportedMimeType</code> to match existing parsing support for HEIC (API 28+) and AVIF (API 31+). beta01 itself lists no notes beyond the commit log.</p>
+
+      <div class="callout-green"><p>Try it in a debug build first: <code>debugImplementation("androidx.exifinterface:exifinterface:1.5.0-beta03")</code>, and keep <code>1.4.2</code> for release until 1.5.0 is stable.</p></div>
+
+      <h2>Adding the dependency</h2>
+<pre><code class="language-kotlin">dependencies {
+    // Stable
+    implementation("androidx.exifinterface:exifinterface:1.4.2")
+    // Beta, debug builds
+    debugImplementation("androidx.exifinterface:exifinterface:1.5.0-beta03")
+}</code></pre>
+
+      <div class="callout-green"><p>Related: <a href="camerax-1-8-0-alpha01-ultra-high-res-low-light-boost-hdr-fixes.html">CameraX 1.8.0-alpha01</a>.</p></div>
+
+      <p>Sources: AndroidX ExifInterface release notes and the AndroidX all-channel release list on developer.android.com, retrieved Jan 1, 2027.</p>
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('exifinterface-1-5-0-beta03-xmp-webp-save-attributes-fixes');
+  </script>
+</body>
+</html>

@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 31 Dec 2026 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>ExifInterface 1.5.0 Betas: Safer saveAttributes(), WebP XMP Chunks and Unsigned UNDEFINED Tags</title>
+      <link>https://bytevikas.com/blog/exifinterface-1-5-0-beta03-xmp-webp-save-attributes-fixes.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/exifinterface-1-5-0-beta03-xmp-webp-save-attributes-fixes.html</guid>
+      <pubDate>Fri, 01 Jan 2027 08:00:00 +0530</pubDate>
+      <category>Imaging</category>
+      <description>ExifInterface 1.5.0-beta01 to beta03 fix saveAttributes() truncation and swallowed flush errors, read and write WebP XMP in a standalone chunk, fully remove XMP on null, and change how three UNDEFINED tags are read.</description>
+    </item>
     <item>
       <title>WebKit 1.19.0 Alphas: Header Interceptors, Isolated Sites, SharedArrayBuffer and a WebViewAssetLoader Crash Fix</title>
       <link>https://bytevikas.com/blog/webkit-1-19-0-alpha04-header-interceptor-isolated-sites-sharedarraybuffer.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Thu, 03 Dec 2026 08:00:00 +0530</pubDate>
       <category>Compose</category>
       <description>Compose 1.14.0-alpha02 and 1.13.1 (Dec 2, 2026): runOnEachSnapshotApply for ComposeUiTest, media query parameters in preview Devices, clipped focusable containers as accessibility traversal groups, FontVariation.Settings equality, drawText state-leak fixes, BasicTextField scroll-restore crash fix, and the LazyLayoutCacheWindow 1.13.1 patch.</description>
-    </item>
-    <item>
-      <title>Googlebook Linux Terminal Preview: A VM Sandbox for Agentic Android Development</title>
-      <link>https://bytevikas.com/blog/googlebook-linux-terminal-preview-vm-agentic-development.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/googlebook-linux-terminal-preview-vm-agentic-development.html</guid>
-      <pubDate>Wed, 02 Dec 2026 08:00:00 +0530</pubDate>
-      <category>Googlebook</category>
-      <description>Googlebook Linux Terminal Preview (Google post, Oct 12, 2026): Debian VM sandbox for AI agents with sudo, per-directory mounts, one-click reset, localhost port forwarding to the host browser, wireless ADB today and USB passthrough and ADB over USB on the roadmap.</description>
     </item>
   </channel>
 </rss>

@@ -300,6 +300,7 @@
     .blog-card:hover { transform:translateY(-5px); border-color:rgba(255,255,255,.14); box-shadow:0 18px 45px -14px rgba(0,0,0,.5); }
     .blog-cat { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:14px; }
     .blog-cat.activity { color:#9d8189; }
+    .blog-cat.imaging { color:#d4e09b; }
     .blog-cat.perf   { color:var(--blue-light); }
     .blog-cat.arch   { color:var(--green-light); }
     .blog-cat.video  { color:#c084fc; }
@@ -977,6 +978,12 @@
         <h2 class="section-title reveal">Writing</h2>
         <p class="section-subtitle reveal">Long-form articles on Android engineering — performance, architecture, video streaming, and career growth.</p>
         <div class="blog-grid">
+          <a href="blog/exifinterface-1-5-0-beta03-xmp-webp-save-attributes-fixes.html" class="blog-card reveal delay-1">
+            <div class="blog-cat imaging">Imaging</div>
+            <h3>ExifInterface 1.5.0 Betas: Safer saveAttributes(), WebP XMP Chunks and Unsigned UNDEFINED Tags</h3>
+            <p>ExifInterface 1.5.0-beta01 to beta03 fix saveAttributes() truncation and swallowed flush errors, read and write WebP XMP in a standalone chunk, fully remove XMP on null, and change how three UNDEFINED tags are read.</p>
+            <div class="blog-meta"><span>Jan 1, 2027 &nbsp;·&nbsp; 5 min</span><span class="read-more">Read →</span></div>
+          </a>
           <a href="blog/webkit-1-19-0-alpha04-header-interceptor-isolated-sites-sharedarraybuffer.html" class="blog-card reveal delay-1">
             <div class="blog-cat webview">WebView</div>
             <h3>WebKit 1.19.0 Alphas: Header Interceptors, Isolated Sites, SharedArrayBuffer and a WebViewAssetLoader Crash Fix</h3>
@@ -994,12 +1001,6 @@
             <h3>Activity 1.13.1 and 1.14 Alphas: reportFullyDrawn Crash Fix and Safer ViewModel Extras for Exported Activities</h3>
             <p>Activity 1.13.1 (Dec 18, 2026) makes reportFullyDrawn() catch SecurityException, and the 1.14 alphas stop auto-adding intent extras to ViewModel creation extras for exported activities.</p>
             <div class="blog-meta"><span>Dec 29, 2026 &nbsp;·&nbsp; 4 min</span><span class="read-more">Read →</span></div>
-          </a>
-          <a href="blog/games-frame-pacing-2-3-0-beta01-arr-ltpo-swappy-context-init.html" class="blog-card reveal delay-1">
-            <div class="blog-cat native">Native</div>
-            <h3>Games Frame Pacing 2.3.0-beta01: ARR and LTPO Pacing, Context-Based Swappy Init, and Perfetto Counters</h3>
-            <p>Games Frame Pacing 2.3.0-beta01 (Dec 16, 2026) improves Adaptive Refresh Rate and LTPO pacing, lets Swappy initialize with any Context instead of an Activity, adds Perfetto trace scopes and counters, and fixes Vulkan and SwappyGL crashes.</p>
-            <div class="blog-meta"><span>Dec 28, 2026 &nbsp;·&nbsp; 5 min</span><span class="read-more">Read →</span></div>
           </a>
 </div>
         <a href="blog/index.html" class="view-all reveal">View all articles &nbsp;→</a>
