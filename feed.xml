@@ -6,7 +6,15 @@
     <atom:link href="https://bytevikas.com/feed.xml" rel="self" type="application/rss+xml" />
     <description>Android engineering articles by Vikas Dhiman: performance, architecture, Jetpack Compose, Kotlin, Media3, and AI-assisted development.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 01 Jan 2027 08:00:00 +0530</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 08:00:00 +0530</lastBuildDate>
+    <item>
+      <title>The View System's December Wave: ktx Merges, CoordinatorLayout 1.4.0 and Fragment 1.9.2 Predictive Back Fixes</title>
+      <link>https://bytevikas.com/blog/views-libraries-december-2026-ktx-merges-coordinatorlayout-1-4-fragment-1-9-2.html</link>
+      <guid isPermaLink="true">https://bytevikas.com/blog/views-libraries-december-2026-ktx-merges-coordinatorlayout-1-4-fragment-1-9-2.html</guid>
+      <pubDate>Sat, 02 Jan 2027 08:00:00 +0530</pubDate>
+      <category>Views</category>
+      <description>Transition 1.8.0-rc01, Preference 1.3.0-rc01, DynamicAnimation 1.2.0-rc01, CoordinatorLayout 1.4.0 and Fragment 1.9.2 shipped in December 2026. All are in maintenance mode; the practical changes are ktx merges, a new minSdk floor and predictive back fixes.</description>
+    </item>
     <item>
       <title>ExifInterface 1.5.0 Betas: Safer saveAttributes(), WebP XMP Chunks and Unsigned UNDEFINED Tags</title>
       <link>https://bytevikas.com/blog/exifinterface-1-5-0-beta03-xmp-webp-save-attributes-fixes.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Fri, 04 Dec 2026 08:00:00 +0530</pubDate>
       <category>Photos</category>
       <description>androidx.photopicker 1.0.0-beta01 (Dec 2, 2026) promotes EmbeddedPhotoPicker, EmbeddedPhotoPickerState and rememberEmbeddedPhotoPickerState to stable APIs. A migration guide covering the artifact renames, the removed inputs parameter, location metadata access, and HDR transcoding.</description>
-    </item>
-    <item>
-      <title>Compose 1.14.0-alpha02 and 1.13.1: runOnEachSnapshotApply, TV Media Query Devices and Text Fixes</title>
-      <link>https://bytevikas.com/blog/compose-1-14-0-alpha02-runonsnapshotapply-media-query-devices.html</link>
-      <guid isPermaLink="true">https://bytevikas.com/blog/compose-1-14-0-alpha02-runonsnapshotapply-media-query-devices.html</guid>
-      <pubDate>Thu, 03 Dec 2026 08:00:00 +0530</pubDate>
-      <category>Compose</category>
-      <description>Compose 1.14.0-alpha02 and 1.13.1 (Dec 2, 2026): runOnEachSnapshotApply for ComposeUiTest, media query parameters in preview Devices, clipped focusable containers as accessibility traversal groups, FontVariation.Settings equality, drawText state-leak fixes, BasicTextField scroll-restore crash fix, and the LazyLayoutCacheWindow 1.13.1 patch.</description>
     </item>
   </channel>
 </rss>

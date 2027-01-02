@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The View System's December Wave: ktx Merges, CoordinatorLayout 1.4.0 and Fragment 1.9.2 Predictive Back Fixes — bytevikas</title>
+  <meta name="description" content="Transition 1.8.0-rc01, Preference 1.3.0-rc01, DynamicAnimation 1.2.0-rc01, CoordinatorLayout 1.4.0 and Fragment 1.9.2 all shipped in December 2026. Every one is in maintenance mode, and the practical changes are ktx merges, a new minSdk floor and predictive back fixes." />
+  <link rel="canonical" href="https://bytevikas.com/blog/views-libraries-december-2026-ktx-merges-coordinatorlayout-1-4-fragment-1-9-2.html" />
+  <link rel="alternate" type="application/rss+xml" title="bytevikas Blog" href="../feed.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="bytevikas" />
+  <meta property="og:title" content="The View System's December Wave: ktx Merges, CoordinatorLayout 1.4.0 and Fragment 1.9.2 Predictive Back Fixes — bytevikas" />
+  <meta property="og:description" content="Transition 1.8.0-rc01, Preference 1.3.0-rc01, DynamicAnimation 1.2.0-rc01, CoordinatorLayout 1.4.0 and Fragment 1.9.2 all shipped in December 2026. Every one is in maintenance mode, and the practical changes are ktx merges, a new minSdk floor and predictive back fixes." />
+  <meta property="og:url" content="https://bytevikas.com/blog/views-libraries-december-2026-ktx-merges-coordinatorlayout-1-4-fragment-1-9-2.html" />
+  <meta property="og:image" content="https://bytevikas.com/photo-v2.jpeg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="The View System's December Wave: ktx Merges, CoordinatorLayout 1.4.0 and Fragment 1.9.2 Predictive Back Fixes — bytevikas" />
+  <meta name="twitter:description" content="Transition 1.8.0-rc01, Preference 1.3.0-rc01, DynamicAnimation 1.2.0-rc01, CoordinatorLayout 1.4.0 and Fragment 1.9.2 all shipped in December 2026. Every one is in maintenance mode, and the practical changes are ktx merges, a new minSdk floor and predictive back fixes." />
+  <meta name="twitter:image" content="https://bytevikas.com/photo-v2.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="blog.css">
+  <style>
+    :root {
+      --bg:#050505;--card-bg:rgba(255,255,255,.03);--card-border:rgba(255,255,255,.08);
+      --text:#fff;--muted:#64748b;--muted-light:#94a3b8;
+      --blue:#3b82f6;--blue-light:#60a5fa;--green-light:#34d399;
+      --accent:#f1c0e8;--accent-dim:rgba(241,192,232,.1);--accent-border:rgba(241,192,232,.2);
+    }
+    .glow-1{top:-20%;left:-10%;width:65%;height:65%;background:radial-gradient(circle,rgba(241,192,232,.06) 0%,transparent 70%);}
+    .post-body p{font-size:17px;line-height:1.82;color:#c0cdd8;margin-bottom:22px;}
+    .post-body li{font-size:17px;line-height:1.75;color:#c0cdd8;margin-bottom:8px;}
+    .post-body strong{color:white;}
+
+    .callout{
+      background:rgba(241,192,232,.06);border:1px solid rgba(241,192,232,.2);
+      border-left:3px solid var(--accent);border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout strong{color:var(--accent);}
+
+    .callout-amber{
+      background:rgba(251,146,60,.06);border:1px solid rgba(251,146,60,.2);
+      border-left:3px solid #fb923c;border-radius:12px;
+      padding:20px 24px;margin:28px 0;
+    }
+    .callout-amber p{font-size:15px;color:var(--muted-light);margin:0;}
+    .callout-amber strong{color:#fb923c;}
+
+    .announce-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+      margin:32px 0;
+    }
+    .announce-card{
+      background:var(--card-bg);border:1px solid var(--card-border);
+      border-radius:14px;padding:20px;text-align:center;
+    }
+    .announce-num{
+      font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;
+      color:var(--accent);line-height:1;margin-bottom:6px;
+    }
+    .announce-lbl{font-size:12px;color:var(--muted-light);line-height:1.4;}
+
+    .divider{border:none;border-top:1px solid var(--card-border);margin:60px 0;}
+
+    @media(max-width:600px){
+      .announce-grid{grid-template-columns:1fr;}
+    }
+    .count-badge{background:var(--card-bg);border:1px solid var(--card-border);color:var(--muted-light);font-size:13px;font-weight:600;padding:2px 10px;border-radius:50px;font-family:'Inter',sans-serif;}
+    .form-input:focus,.form-textarea:focus{border-color:rgba(241,192,232,.5);}
+    .submit-btn{background:white;color:black;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;align-self:flex-end;font-family:'Inter',sans-serif;}
+    .post-cat.views{color:#f1c0e8;}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script src="../site.js"></script>
+</head>
+<body>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="nav-logo">&lt;bytevikas/&gt;</a>
+      <a href="index.html" class="nav-back">← All posts</a>
+    </div>
+  </nav>
+
+  <div class="post-wrap">
+    <div class="post-meta">
+      <span class="post-cat views">Views</span>
+      <span class="post-date">Jan 2, 2027</span>
+      <span class="read-time">6 min read</span>
+    </div>
+
+    <h1>The View System's December Wave: ktx Merges, CoordinatorLayout 1.4.0 and Fragment 1.9.2 Predictive Back Fixes</h1>
+
+    <div class="post-body">
+
+      <p>Most Jetpack news is about Compose. But a lot of production apps, mine included, still carry View-system screens, and December 2026 brought a cluster of releases for exactly those libraries. None of them add features. Every one carries the same banner on its release page: the library is in maintenance mode and "will only receive critical fixes; new features are not planned." So the useful question is what these releases change for your build, not what they add to your UI.</p>
+
+      <div class="announce-grid">
+        <div class="announce-card">
+          <div class="announce-num">Dec 2</div>
+          <div class="announce-lbl">ktx artifacts merged into Transition, Preference and DynamicAnimation</div>
+        </div>
+        <div class="announce-card">
+          <div class="announce-num">1.4.0</div>
+          <div class="announce-lbl">CoordinatorLayout stable (Dec 16) with minSdk 24</div>
+        </div>
+        <div class="announce-card">
+          <div class="announce-num">1.9.2</div>
+          <div class="announce-lbl">Fragment (Dec 16): three predictive back bug fixes</div>
+        </div>
+      </div>
+
+      <h2>What Shipped</h2>
+
+      <p>From the AndroidX release notes:</p>
+
+      <ul>
+        <li><strong>Transition 1.8.0-rc01</strong> (Dec 16), following 1.8.0-alpha01 on Dec 2</li>
+        <li><strong>Preference 1.3.0-rc01</strong> (Dec 16), following 1.3.0-alpha01 on Dec 2</li>
+        <li><strong>DynamicAnimation 1.2.0-rc01</strong> (Dec 16), following 1.2.0-alpha01 on Dec 2</li>
+        <li><strong>CoordinatorLayout 1.4.0</strong> stable (Dec 16), following 1.4.0-rc01 on Dec 2</li>
+        <li><strong>Fragment 1.9.2</strong> (Dec 16)</li>
+      </ul>
+
+      <h2>The ktx Merge Changes Your Dependency List</h2>
+
+      <p>Transition, Preference and DynamicAnimation each merged their <code>-ktx</code> artifact into the main library. The release notes say the same thing three times: all Kotlin extensions are now part of the main artifact, and the <code>-ktx</code> artifact is now an empty artifact kept for compatibility. The Preference notes describe 1.3.0-alpha01 as released "primarily to enable us to merge preference-ktx into preference."</p>
+
+      <p>Nothing breaks if you keep both lines, but the second one is now dead weight. Once you are on the new versions, drop it:</p>
+
+      <pre><code>dependencies {
+    implementation("androidx.transition:transition:1.8.0-rc01")
+    implementation("androidx.preference:preference:1.3.0-rc01")
+    implementation("androidx.dynamicanimation:dynamicanimation:1.2.0-rc01")
+
+    // no longer needed, now empty shims:
+    // implementation("androidx.transition:transition-ktx:...")
+    // implementation("androidx.preference:preference-ktx:...")
+    // implementation("androidx.dynamicanimation:dynamicanimation-ktx:...")
+}</code></pre>
+
+      <p>If you manage versions in a <code>libs.versions.toml</code> catalog, this is also a chance to delete three catalog entries. Note that 1.8.0, 1.3.0 and 1.2.0 are still release candidates as of the December notes, so pin them deliberately rather than by accident.</p>
+
+      <h2>CoordinatorLayout 1.4.0: Small Surface, Real Floor</h2>
+
+      <p>CoordinatorLayout 1.4.0 went stable on December 16. The release notes list two important changes since 1.3.0:</p>
+
+      <ul>
+        <li>A new <code>CoordinatorLayout.Behavior#onRequestChildRectangleOnScreen</code> overload that provides the request source to Behaviors, alongside a <code>compileSdk</code> bump to API 36.1.</li>
+        <li>A move to the default <code>minSdk</code> of 24.</li>
+      </ul>
+
+      <p>The overload matters if you ship custom behaviors, for example a collapsing header that reacts when the keyboard or an accessibility action asks for a child to be scrolled into view. Knowing where the request came from lets a behavior decide whether to react. The 1.4.0-alpha01 notes separately record removing obsolete <code>@RequiresApi(21)</code> annotations.</p>
+
+      <div class="callout-amber">
+        <p><strong>Check your minSdk first:</strong> the alpha01 notes describe a move of the default minSdk from 21 to 23, and the final 1.4.0 notes say 24. If your app still supports API 23 or lower, confirm the manifest merger result before you bump CoordinatorLayout, and remember the same minSdk notes appear on the Preference and Enterprise pre-releases.</p>
+      </div>
+
+      <h2>Preference 1.3.0: Housekeeping With One Useful Fix</h2>
+
+      <p>The 1.3.0-alpha01 notes are mostly nullability and annotation cleanup: new <code>@NonNull</code> annotations on the key parameter of <code>newInstance()</code> in <code>ListPreferenceDialogFragmentCompat</code>, <code>MultiSelectListPreferenceDialogFragmentCompat</code> and <code>EditTextPreferenceDialogFragmentCompat</code>, plus <code>PreferenceDataStore</code> keys. The library now uses JSpecify type-use nullness annotations, and the notes recommend <code>-Xjspecify-annotations=strict</code> and <code>-Xtype-enhancement-improvements-strict-mode</code> to enforce them. Turning those on can surface new compile errors in Kotlin code that passes nullable keys, so do it in its own commit.</p>
+
+      <pre><code>kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll(
+            "-Xjspecify-annotations=strict",
+            "-Xtype-enhancement-improvements-strict-mode"
+        )
+    }
+}</code></pre>
+
+      <p>The one behavioral fix worth knowing: <code>PreferenceHeaderFragmentCompat</code> now handles the system back button correctly when it is hosted in a <code>ComponentDialog</code> or when a library such as Hilt's <code>@AndroidEntryPoint</code> wraps the Fragment's <code>Context</code>. If your two-pane settings screen swallowed back presses in that setup, this is the release to try. The dependency on lifecycle-runtime also moved to 2.10.0, which the notes say is required for bundled lifecycle lint checks to run with AGP 9.5.0-alpha04 or later.</p>
+
+      <h2>DynamicAnimation 1.2.0: Frame Timing</h2>
+
+      <p>DynamicAnimation's 1.2.0-alpha01 includes two bug fixes in <code>AnimationHandler</code>: it now passes the Choreographer frame time directly, and it uses <code>AnimationUtils.currentAnimationTimeMillis()</code> when dispatching animation frames. The notes do not describe a user-visible symptom, so treat it as a correctness improvement for spring and fling animations rather than a fix you will see. The ktx merge applies here too, which matters if you use the Kotlin helpers for <code>SpringAnimation</code> and <code>FlingAnimation</code>.</p>
+
+      <pre><code>val spring = SpringAnimation(card, DynamicAnimation.TRANSLATION_Y, 0f).apply {
+    spring.stiffness = SpringForce.STIFFNESS_MEDIUM
+    spring.dampingRatio = SpringForce.DAMPING_RATIO_MEDIUM_BOUNCY
+}
+spring.start()</code></pre>
+
+      <h2>Fragment 1.9.2: Three Predictive Back Fixes</h2>
+
+      <p>Fragment 1.9.2 is the one most apps will actually feel. The release notes list three bug fixes, all around predictive back:</p>
+
+      <ul>
+        <li>A <code>NullPointerException</code> when completing a predictive back transition after a cancelled or non-seekable operation was still running.</li>
+        <li>A ghost fragment view that could be left attached to the container after cancelling or interrupting a non-seekable predictive back transition.</li>
+        <li>Overlapping fragments or partially animated views after cancelling predictive back when using fragment animators.</li>
+      </ul>
+
+      <p>If you have legacy <code>Animator</code>-based fragment transitions and you have seen a screen stuck half-drawn after a user starts a back swipe and then releases, these are the cases described. The fix is a version bump, with no API change.</p>
+
+      <pre><code>dependencies {
+    implementation("androidx.fragment:fragment:1.9.2")
+}</code></pre>
+
+      <p>Fragment 1.9.0 stable (Aug 12, 2026) is where the larger additions landed: <code>Fragment</code> implementing <code>ContextAware</code>, a <code>maxLifecycle</code> parameter on the <code>AndroidFragment</code> composable, and lifecycle tracing through Jetpack Tracing. 1.9.2 is the stabilization on top of that.</p>
+
+      <h2>A Practical Upgrade Order</h2>
+
+      <ul>
+        <li><strong>Now:</strong> Fragment 1.9.2. It is a stable release with only bug fixes, and it targets a class of predictive back glitches.</li>
+        <li><strong>Now:</strong> CoordinatorLayout 1.4.0, once you have confirmed your minSdk is compatible.</li>
+        <li><strong>When convenient:</strong> the rc releases of Transition, Preference and DynamicAnimation, mainly to delete the empty ktx dependencies.</li>
+        <li><strong>Separate commit:</strong> the JSpecify strict flags, so any new nullability errors are easy to review.</li>
+      </ul>
+
+      <h2>What This Signals</h2>
+
+      <p>The maintenance-mode banner is consistent across these libraries: critical fixes only, and Compose is the recommended path. Even so, December shows the View libraries are still being kept healthy: back-gesture crashes fixed, build artifacts consolidated, minSdk floors raised. For a codebase that is migrating to Compose gradually, that is the right expectation. Keep the View screens on current patch releases, migrate them when you touch them for other reasons, and do not spend a sprint rewriting a settings screen that works.</p>
+
+    </div>
+
+    <div class="interactions-wrap">
+      <div class="like-section">
+        <button class="like-btn" id="likeBtn" aria-label="Like this post">
+          <span class="heart-icon">♥</span>
+          <span id="likeCount">—</span>
+        </button>
+        <span class="like-label">people found this helpful</span>
+      </div>
+      <h2 class="comments-title">Comments <span class="count-badge" id="commentCount">0</span></h2>
+      <div class="comments-list" id="commentsList">
+        <p class="no-comments">No comments yet. Be the first to leave one!</p>
+      </div>
+      <form class="comment-form" id="commentForm">
+        <h3>Leave a comment</h3>
+        <input class="form-input" type="text" id="commentName" placeholder="Your name" maxlength="50" required />
+        <textarea class="form-textarea" id="commentMessage" placeholder="Write a comment…" maxlength="1000" rows="4" required></textarea>
+        <button class="submit-btn" type="submit" id="submitBtn">Post Comment</button>
+      </form>
+    </div>
+
+  </div>
+
+  <footer>
+    <div style="max-width:720px;margin:0 auto;padding:0 24px;">
+      <p style="margin-bottom:12px">
+        Written by <a href="../index.html">bytevikas</a> &nbsp;·&nbsp;
+        <a href="index.html">More posts</a> &nbsp;·&nbsp;
+        <a href="../feed.xml">RSS</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initInteractions } from './blog-interactions.js';
+    initInteractions('views-libraries-december-2026-ktx-merges-coordinatorlayout-1-4-fragment-1-9-2');
+  </script>
+</body>
+</html>
